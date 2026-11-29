@@ -63,8 +63,8 @@ class CasesRepository {
   }
 
   Future<MediaItem> _uploadMedia(String caseId, MediaItem m) async {
-    final ext = extensionOf(m.localPath!);
-    final path = await uploadFile(mediaBucket, userFilePath(caseId, ext), File(m.localPath!), contentType: mediaContentType(ext));
+    final ext = extensionOf(m.localName ?? m.localPath!);
+    final path = await uploadXFile(mediaBucket, userFilePath(caseId, ext), XFile(m.localPath!), contentType: mediaContentType(ext));
     final row = await db
         .from('case_media')
         .insert({

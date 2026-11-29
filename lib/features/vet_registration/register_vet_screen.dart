@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -37,7 +35,7 @@ class _RegisterVetScreenState extends State<RegisterVetScreen> {
   final _license = TextEditingController();
   final _bio = TextEditingController();
   DateTime? _expiry;
-  File? _licenseFile;
+  PickedFile? _licenseFile;
   final _specialties = <String>{};
   final _animalTypes = <String>{};
   final _languages = <String>{'ar'};
@@ -48,14 +46,20 @@ class _RegisterVetScreenState extends State<RegisterVetScreen> {
   Future<void> _pickLicense() async {
     final files = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png']);
     final f = files.firstOrNull;
-    if (f == null || f.path == null) return;
-    final file = File(f.path!);
-    final reason = licenseFileRejection(extensionOf(f.path!), await file.length());
+    if (f == null) return;
+    final size = await f.length() ?? 0;
+    final reason = licenseFileRejection(extensionOf(f.name), size);
     if (!mounted) return;
     if (reason != null) {
       showSnack(context, reason, error: true);
       return;
     }
+    // A browser gives no file path, only the file itself: keep its bytes there.
+    final path = f.path;
+    final file = path != null
+        ? PickedFile(name: f.name, size: size, path: path)
+        : PickedFile(name: f.name, size: size, bytes: await f.readAsBytes());
+    if (!mounted) return;
     setState(() => _licenseFile = file);
   }
 
