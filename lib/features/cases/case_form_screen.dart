@@ -221,7 +221,7 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
               const SizedBox(height: 4),
               Text('أو سجّل وصفاً صوتياً:', style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Palette.muted)),
               const SizedBox(height: 8),
-              VoiceRecorderField(value: _voice, onChanged: _onVoiceChanged),
+              VoiceRecorderField(value: _voice, onChanged: _onVoiceChanged, enabled: hasAnimal),
               if (_voice != null) ...[
                 const SizedBox(height: 14),
                 TranscriptField(controller: _transcript, onTranscribe: _transcribe, onSaveCorrection: _onSaveCorrection),

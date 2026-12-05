@@ -8,6 +8,7 @@ import '../../core/widgets.dart';
 const _outcomeErrors = {
   'not_responsible_vet': 'فقط الطبيب المسؤول عن الموعد يمكنه اعتماد النتيجة.',
   'consultation_not_started': 'لم تبدأ هذه الاستشارة بعد.',
+  'consultation_not_ended': 'اعتمد النتيجة بعد إنهاء الاستشارة. يمكنك حفظها كمسودة الآن.',
   'findings_and_guidance_required': 'أدخل التشخيص والتوجيهات قبل الاعتماد.',
   'already_approved': 'تم اعتماد هذه النتيجة مسبقاً ولا يمكن تعديلها.',
 };

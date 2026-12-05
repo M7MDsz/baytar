@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/catalog.dart';
 import 'vet_summary.dart';
 
-const availabilityLabels = <int, String>{1: 'اليوم', 3: 'خلال 3 أيام', 7: 'خلال أسبوع'};
+const availabilityLabels = <int, String>{1: 'خلال 24 ساعة', 3: 'خلال 3 أيام', 7: 'خلال أسبوع'};
 
 /// US-09: choose any combination of specialty, animal type, language and availability.
 class VetFiltersSheet extends StatefulWidget {

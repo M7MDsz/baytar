@@ -7,6 +7,20 @@ import 'supabase.dart';
 
 enum UserRole { owner, vet, admin }
 
+/// The profile's role is not one this app knows (QA L-4).
+class UnknownRole implements Exception {
+  const UnknownRole(this.role);
+
+  final String role;
+
+  @override
+  String toString() => 'UnknownRole($role)';
+}
+
+const unknownRoleNotice = 'لا يمكن فتح هذا الحساب في التطبيق. تواصل مع فريق بيطار.';
+
+UserRole parseRole(String role) => UserRole.values.asNameMap()[role] ?? (throw UnknownRole(role));
+
 class Profile {
   const Profile({
     required this.id,
@@ -28,7 +42,7 @@ class Profile {
 
   factory Profile.fromMap(Map<String, dynamic> m) => Profile(
         id: m['id'] as String,
-        role: UserRole.values.byName(m['role'] as String),
+        role: parseRole(m['role'] as String),
         fullName: m['full_name'] as String,
         email: m['email'] as String,
         mobile: m['mobile'] as String?,
@@ -49,6 +63,16 @@ class Session extends ChangeNotifier {
 
   Profile? profile;
   bool loading = false;
+
+  /// A message for the sign-in screen after the app signed the user out itself; read once with [takeNotice].
+  String? notice;
+
+  String? takeNotice() {
+    final n = notice;
+    notice = null;
+    return n;
+  }
+
   StreamSubscription<AuthState>? _sub;
 
   bool get signedIn => db.auth.currentSession != null;
@@ -78,6 +102,11 @@ class Session extends ChangeNotifier {
           unawaited(hook(profile!).catchError((Object e) => debugPrint('sign-in hook failed: $e')));
         }
       }
+    } on UnknownRole catch (e) {
+      debugPrint('signed out: $e');
+      profile = null;
+      notice = unknownRoleNotice;
+      await db.auth.signOut();
     } finally {
       loading = false;
       notifyListeners();

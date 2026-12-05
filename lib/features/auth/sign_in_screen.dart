@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../core/errors.dart';
+import '../../core/session.dart';
 import '../../core/widgets.dart';
 import 'auth_repository.dart';
 import 'auth_validators.dart';
@@ -23,6 +24,19 @@ class _SignInScreenState extends State<SignInScreen> {
   bool _busy = false;
   bool _hidden = true;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _error = Session.instance.takeNotice();
+    Session.instance.addListener(_onSession);
+  }
+
+  /// Shows why the app signed the user out (QA L-4), also when this screen never left.
+  void _onSession() {
+    final notice = Session.instance.takeNotice();
+    if (notice != null && mounted) setState(() => _error = notice);
+  }
 
   Future<void> _submit() async {
     setState(() => _error = null);
@@ -50,6 +64,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   void dispose() {
+    Session.instance.removeListener(_onSession);
     _email.dispose();
     _password.dispose();
     super.dispose();
