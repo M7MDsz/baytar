@@ -5,6 +5,7 @@ import '../../app/theme.dart';
 import '../../core/formatting.dart';
 import '../../core/widgets.dart';
 import '../notifications/notification_bell.dart';
+import 'case_form_screen.dart';
 import 'case_record.dart';
 import 'cases_repository.dart';
 
@@ -18,10 +19,15 @@ class CasesScreen extends StatefulWidget {
 
 class _CasesScreenState extends State<CasesScreen> {
   Key _key = UniqueKey();
+  BuildContext? _tabsContext;
 
   Future<void> _open(String path) async {
-    await context.push(path);
+    final result = await context.push<Object?>(path);
+    if (!mounted) return;
     setState(() => _key = UniqueKey());
+    // A case just sent is shown where it now is, under «المرسلة» (QA of 5 Dec).
+    final tabs = _tabsContext;
+    if (result == caseSent && tabs != null && tabs.mounted) DefaultTabController.of(tabs).animateTo(1);
   }
 
   Widget _list(List<CaseRecord> cases, {required bool drafts}) {
@@ -81,28 +87,31 @@ class _CasesScreenState extends State<CasesScreen> {
   @override
   Widget build(BuildContext context) => DefaultTabController(
         length: 2,
-        child: Scaffold(
-          appBar: AppBar(
-            title: const Text('حالاتي'),
-            actions: const [NotificationBell()],
-            bottom: const PillTabBar(tabs: [Tab(text: 'المسودات'), Tab(text: 'المرسلة')]),
-          ),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => _open('/cases/new'),
-            icon: const Icon(Icons.add),
-            label: const Text('حالة جديدة'),
-          ),
-          body: AsyncView<(List<CaseRecord>, List<CaseRecord>)>(
-            key: _key,
-            load: () async {
-              final repo = CasesRepository();
-              return (await repo.mine(drafts: true), await repo.mine(drafts: false));
-            },
-            builder: (context, data, _) => TabBarView(children: [
-              _list(data.$1, drafts: true),
-              _list(data.$2, drafts: false),
-            ]),
-          ),
-        ),
+        child: Builder(builder: (tabsContext) {
+          _tabsContext = tabsContext;
+          return Scaffold(
+            appBar: AppBar(
+              title: const Text('حالاتي'),
+              actions: const [NotificationBell()],
+              bottom: const PillTabBar(tabs: [Tab(text: 'المسودات'), Tab(text: 'المرسلة')]),
+            ),
+            floatingActionButton: FloatingActionButton.extended(
+              onPressed: () => _open('/cases/new'),
+              icon: const Icon(Icons.add),
+              label: const Text('حالة جديدة'),
+            ),
+            body: AsyncView<(List<CaseRecord>, List<CaseRecord>)>(
+              key: _key,
+              load: () async {
+                final repo = CasesRepository();
+                return (await repo.mine(drafts: true), await repo.mine(drafts: false));
+              },
+              builder: (context, data, _) => TabBarView(children: [
+                _list(data.$1, drafts: true),
+                _list(data.$2, drafts: false),
+              ]),
+            ),
+          );
+        }),
       );
 }

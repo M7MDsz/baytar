@@ -31,15 +31,16 @@ class Animal {
   String get sexLabel => label(sexLabels, sex);
 
   /// Age in years from the date of birth when known, otherwise the entered age.
+  /// «سنة واحدة»، «سنتان»، «3 سنوات»، «12 سنة»، «1.5 سنة»؛ under a year in months (QA: «3 سنة» read wrong).
   String get ageLabel {
     if (birthDate != null) {
       final days = DateTime.now().difference(birthDate!).inDays;
-      if (days < 365) return '${(days / 30).floor()} شهر';
-      return '${(days / 365).floor()} سنة';
+      if (days < 365) return arabicMonths((days / 30).floor());
+      return arabicYears((days / 365).floor());
     }
     if (ageYears == null) return '';
     final a = ageYears!;
-    return '${a == a.roundToDouble() ? a.toInt() : a} سنة';
+    return a == a.roundToDouble() ? arabicYears(a.toInt()) : '$a سنة';
   }
 
   factory Animal.fromMap(Map<String, dynamic> m) => Animal(
@@ -56,3 +57,21 @@ class Animal {
         allergies: m['allergies'] as String?,
       );
 }
+
+/// An age in whole years, as Arabic counts it.
+String arabicYears(int n) => switch (n) {
+      0 => 'أقل من سنة',
+      1 => 'سنة واحدة',
+      2 => 'سنتان',
+      >= 3 && <= 10 => '$n سنوات',
+      _ => '$n سنة',
+    };
+
+/// An age in whole months, as Arabic counts it.
+String arabicMonths(int n) => switch (n) {
+      0 => 'أقل من شهر',
+      1 => 'شهر واحد',
+      2 => 'شهران',
+      >= 3 && <= 10 => '$n أشهر',
+      _ => '$n شهراً',
+    };

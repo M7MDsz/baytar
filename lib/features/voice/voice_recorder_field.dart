@@ -12,10 +12,13 @@ import 'voice_player.dart';
 
 /// US-04: record, play back, delete and re-record a voice description.
 class VoiceRecorderField extends StatefulWidget {
-  const VoiceRecorderField({super.key, required this.value, required this.onChanged});
+  const VoiceRecorderField({super.key, required this.value, required this.onChanged, this.enabled = true});
 
   final VoiceNote? value;
   final ValueChanged<VoiceNote?> onChanged;
+
+  /// False keeps the record button off, for example until the case has an animal (QA L-8).
+  final bool enabled;
 
   @override
   State<VoiceRecorderField> createState() => _VoiceRecorderFieldState();
@@ -114,7 +117,7 @@ class _VoiceRecorderFieldState extends State<VoiceRecorderField> {
     if (note == null) {
       return FilledButton.tonalIcon(
         style: tonalButton,
-        onPressed: _start,
+        onPressed: widget.enabled ? _start : null,
         icon: const Icon(Icons.mic_none_rounded),
         label: const Text('تسجيل وصف صوتي'),
       );

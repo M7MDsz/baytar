@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/errors.dart';
 import '../../core/supabase.dart';
+import 'auth_validators.dart';
 
 class AccountExists implements Exception {}
 
@@ -74,6 +75,33 @@ String signInFailureReason(Object? details) {
   return code is String && signInRefusalCodes.contains(code) ? code : 'unreachable';
 }
 
+/// US-40: why the password-reset function refused, as a key of [resetRefusals].
+class ResetRefused implements Exception {
+  const ResetRefused(this.reason, {this.retryAfter});
+
+  final String reason;
+
+  /// For 'wait': seconds until another code can be requested.
+  final int? retryAfter;
+}
+
+const resetRefusals = {
+  'bad_email': 'صيغة البريد الإلكتروني غير صحيحة',
+  'wait': 'أُرسل رمز قبل قليل. يمكنك طلب رمز جديد بعد دقيقة.',
+  'invalid_code': 'الرمز غير صحيح أو انتهت صلاحيته.',
+  'too_many_attempts': 'أُدخل رمز خاطئ 5 مرات. اطلب رمزاً جديداً.',
+  'weak_password': 'كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل تجمع بين حروف وأرقام.',
+  'unreachable': 'تعذّر الوصول إلى خادم بيطار. تأكد من اتصال الإنترنت ثم حاول مرة أخرى.',
+};
+
+/// The function's error body ({error, retry_after}) as a [ResetRefused]; unknown answers count as 'unreachable'.
+ResetRefused resetFailure(Object? details) {
+  final code = details is Map ? details['error'] : null;
+  if (code is! String || !resetRefusals.containsKey(code)) return const ResetRefused('unreachable');
+  final wait = details is Map ? details['retry_after'] : null;
+  return ResetRefused(code, retryAfter: wait is num ? wait.toInt() : null);
+}
+
 class AuthRepository {
   /// Creates the account. [role] is 'owner' or 'vet'. Throws [AccountExists] or [SignUpRefused] with a reason the
   /// screen can show. Returns [SignUpOutcome.signedIn] when the server confirmed the account without the emailed code.
@@ -101,7 +129,7 @@ class AuthRepository {
   }
 
   Future<void> verifySignUpCode(String email, String code) =>
-      db.auth.verifyOTP(type: OtpType.signup, email: email.trim().toLowerCase(), token: code.trim());
+      db.auth.verifyOTP(type: OtpType.signup, email: email.trim().toLowerCase(), token: normalizeCode(code));
 
   Future<void> resendSignUpCode(String email) =>
       db.auth.resend(type: OtpType.signup, email: email.trim().toLowerCase());
@@ -117,11 +145,23 @@ class AuthRepository {
     }
   }
 
-  Future<void> sendPasswordReset(String email) => db.auth.resetPasswordForEmail(email.trim().toLowerCase());
+  /// US-40: asks the password-reset function for a 6-digit code. The answer is the same whether or not the email
+  /// has an account. Throws [ResetRefused] ('wait' with [ResetRefused.retryAfter] seconds, or 'unreachable').
+  Future<void> sendPasswordReset(String email) => _reset({'action': 'request', 'email': email});
 
-  Future<void> resetPassword({required String email, required String code, required String newPassword}) async {
-    await db.auth.verifyOTP(type: OtpType.recovery, email: email.trim().toLowerCase(), token: code.trim());
-    await db.auth.updateUser(UserAttributes(password: newPassword));
+  /// US-40: sets the new password with the code. Every session of the account is signed out, including this
+  /// device's, so the user signs in again with the new password. Throws [ResetRefused] with a [resetRefusals] key.
+  Future<void> resetPassword({required String email, required String code, required String newPassword}) =>
+      _reset({'action': 'confirm', 'email': email, 'code': normalizeCode(code), 'password': newPassword});
+
+  Future<void> _reset(Map<String, dynamic> body) async {
+    try {
+      await db.functions.invoke('password-reset', body: body);
+    } on FunctionException catch (e) {
+      throw resetFailure(e.details);
+    } catch (_) {
+      throw const ResetRefused('unreachable');
+    }
   }
 
   /// Takes this device's push token off the account first, so the next account signed in here does not receive

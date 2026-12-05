@@ -37,8 +37,25 @@ String? validateNewPassword(String? v) {
   return null;
 }
 
+/// US-40: the confirmation must repeat the new password exactly.
+String? validatePasswordMatch(String password, String? confirmation) {
+  if ((confirmation ?? '').isEmpty) return 'أعد إدخال كلمة المرور';
+  if (confirmation != password) return 'كلمتا المرور غير متطابقتين';
+  return null;
+}
+
+/// A typed code with Arabic-Indic (٠-٩) or Persian (۰-۹) digits as Western digits and no spaces, as the server
+/// expects it (US-29, US-40): an Arabic keyboard types «٨٥١٣٣٨».
+String normalizeCode(String? v) => (v ?? '').replaceAll(RegExp(r'\s'), '').replaceAllMapped(
+      RegExp('[٠-٩۰-۹]'),
+      (m) {
+        final c = m[0]!.codeUnitAt(0);
+        return String.fromCharCode(0x30 + c - (c >= 0x06F0 ? 0x06F0 : 0x0660));
+      },
+    );
+
 String? validateOtp(String? v) {
-  final t = v?.trim() ?? '';
+  final t = normalizeCode(v);
   if (!RegExp(r'^\d{6}$').hasMatch(t)) return 'أدخل الرمز المكوّن من 6 أرقام';
   return null;
 }

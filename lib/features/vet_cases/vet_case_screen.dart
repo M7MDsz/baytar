@@ -58,7 +58,7 @@ class _VetCaseScreenState extends State<VetCaseScreen> {
     final referrals = await db.from('referrals').select().eq('case_id', widget.caseId).order('created_at');
     final appointment = await db
         .from('appointments')
-        .select('id, starts_at, status, started_at')
+        .select('id, starts_at, status, started_at, vet_joined_at, ended_at')
         .eq('case_id', widget.caseId)
         .eq('vet_id', currentUserId!)
         .neq('status', 'cancelled')
@@ -135,7 +135,12 @@ class _VetCaseScreenState extends State<VetCaseScreen> {
               if (data.requests.isNotEmpty) const SectionTitle('طلبات المعلومات'),
               for (final r in data.requests) InfoRequestCard(request: r),
               const SizedBox(height: 20),
-              if (appt != null && startsAt != null && appt['status'] == 'booked' && canJoinNow(startsAt, UserRole.vet)) ...[
+              if (appt != null && startsAt != null && appt['status'] == 'booked' && canJoinNow(
+                      startsAt,
+                      UserRole.vet,
+                      joinedAt: parseTsOrNull(appt['vet_joined_at']),
+                      endedAt: parseTsOrNull(appt['ended_at']),
+                    )) ...[
                 FilledButton.icon(
                   onPressed: () => context.push(vetConsultationPath(appt['id'] as String)),
                   icon: const Icon(Icons.video_call_rounded),

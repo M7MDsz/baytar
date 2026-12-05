@@ -44,7 +44,9 @@ async function googleAccessToken(sa: ServiceAccount): Promise<string> {
 }
 
 Deno.serve(async (req) => {
-  if (req.headers.get("Authorization") !== `Bearer ${Deno.env.get("PUSH_WEBHOOK_SECRET")}`) {
+  // QA L-5: with the secret unset, the expected header would be "Bearer undefined"; refuse instead.
+  const secret = Deno.env.get("PUSH_WEBHOOK_SECRET");
+  if (!secret || req.headers.get("Authorization") !== `Bearer ${secret}`) {
     return new Response("unauthorized", { status: 401 });
   }
   const { notification_id } = await req.json();

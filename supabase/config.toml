@@ -59,6 +59,10 @@ verify_jwt = false
 [functions.push-dispatch]
 verify_jwt = false
 
+# US-40: used before signing in (forgot password).
+[functions.password-reset]
+verify_jwt = false
+
 [functions.consultation-token]
 verify_jwt = true
 

@@ -12,6 +12,7 @@ GoRouter buildRouter(List<Feature> features) {
   final session = Session.instance;
   final tabs = features.expand((f) => f.tabs).toList()..sort((a, b) => a.order.compareTo(b.order));
   final publicPaths = features.expand((f) => f.publicPaths).toSet();
+  final openPaths = features.expand((f) => f.openPaths).toSet();
   final guards = {for (final f in features) ...f.roleGuards};
   final tabPaths = <String>{};
 
@@ -39,6 +40,7 @@ GoRouter buildRouter(List<Feature> features) {
     ],
     redirect: (context, state) {
       final location = state.matchedLocation;
+      if (openPaths.any((p) => matches(location, p))) return null;
       final isPublic = publicPaths.any((p) => matches(location, p));
       if (!session.signedIn) {
         if (isPublic) return null;

@@ -372,10 +372,12 @@ class _DaySummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final booked = slots.where((s) => s.booked).length;
+    // A free time that has already started can no longer be booked: it is not «متاح» (QA of 5 Dec).
+    final open = slots.where((s) => !s.booked && s.startsAt.isAfter(DateTime.now())).length;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
       child: Text(
-        '${_slotsLabel(slots.length)} · ${arabicDigits(booked)} محجوز · ${arabicDigits(slots.length - booked)} متاح',
+        '${_slotsLabel(slots.length)} · ${arabicDigits(booked)} محجوز · ${arabicDigits(open)} متاح',
         style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Palette.muted),
       ),
     );
@@ -394,6 +396,7 @@ class _AgendaRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final a = appointment;
+    final past = !slot.startsAt.isAfter(DateTime.now());
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
@@ -437,10 +440,17 @@ class _AgendaRow extends StatelessWidget {
                     border: Border.all(color: Palette.lineStrong.withValues(alpha: 0.7)),
                   ),
                   child: Row(children: [
-                    const Icon(Icons.event_available_rounded, size: 18, color: Palette.success),
+                    Icon(
+                      past ? Icons.history_rounded : Icons.event_available_rounded,
+                      size: 18,
+                      color: past ? Palette.muted : Palette.success,
+                    ),
                     const SizedBox(width: 8),
-                    Expanded(child: Text('متاح', style: text.bodyMedium!.copyWith(color: Palette.muted))),
-                    PopupMenuButton<void>(
+                    Expanded(
+                      child: Text(past ? 'مضى دون حجز' : 'متاح', style: text.bodyMedium!.copyWith(color: Palette.muted)),
+                    ),
+                    if (!past)
+                      PopupMenuButton<void>(
                       tooltip: 'خيارات',
                       icon: const Icon(Icons.more_horiz_rounded, color: Palette.muted),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

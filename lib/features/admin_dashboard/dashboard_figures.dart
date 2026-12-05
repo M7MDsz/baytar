@@ -90,7 +90,7 @@ class DashboardFigures {
         ('حالات مرسلة', '$submittedCases'),
         ('استشارات مكتملة', '$completedConsultations'),
         ('مواعيد ملغاة', '$cancelledAppointments'),
-        ('متوسط تقييم الاستشارات', averageRating.toStringAsFixed(1)),
+        ('متوسط تقييم الاستشارات', ratingCount == 0 ? '—' : averageRating.toStringAsFixed(1)),
         ('عدد التقييمات', '$ratingCount'),
         ('طلبات تحقق معلّقة الآن', '$pendingVerifications'),
       ];

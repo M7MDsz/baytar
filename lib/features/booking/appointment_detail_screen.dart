@@ -88,7 +88,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
               if (a.status == 'booked' && a.isUpcoming)
                 FilledButton.icon(
                   onPressed: () {
-                    final blocked = joinBlockedReason(a.startsAt, UserRole.owner);
+                    final blocked = joinBlockedReason(a.startsAt, UserRole.owner, joinedAt: a.ownerJoinedAt, endedAt: a.endedAt);
                     blocked == null
                         ? context.push(consultationPath(a.id))
                         : showSnack(context, joinRefusedText[blocked]!);

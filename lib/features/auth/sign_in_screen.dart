@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../core/errors.dart';
+import '../../core/session.dart';
 import '../../core/widgets.dart';
 import 'auth_repository.dart';
 import 'auth_validators.dart';
@@ -24,8 +25,38 @@ class _SignInScreenState extends State<SignInScreen> {
   bool _hidden = true;
   String? _error;
 
+  /// US-40: shown after a password reset.
+  String? _success;
+
+  Future<void> _forgotPassword() async {
+    final email = await context.push<String>('/forgot-password');
+    if (email == null || !mounted) return;
+    setState(() {
+      _email.text = email;
+      _password.clear();
+      _error = null;
+      _success = 'تم تغيير كلمة المرور وتسجيل الخروج من كل الأجهزة. سجّل الدخول بكلمة المرور الجديدة.';
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _error = Session.instance.takeNotice();
+    Session.instance.addListener(_onSession);
+  }
+
+  /// Shows why the app signed the user out (QA L-4), also when this screen never left.
+  void _onSession() {
+    final notice = Session.instance.takeNotice();
+    if (notice != null && mounted) setState(() => _error = notice);
+  }
+
   Future<void> _submit() async {
-    setState(() => _error = null);
+    setState(() {
+      _error = null;
+      _success = null;
+    });
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
     try {
@@ -50,6 +81,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   void dispose() {
+    Session.instance.removeListener(_onSession);
     _email.dispose();
     _password.dispose();
     super.dispose();
@@ -93,6 +125,7 @@ class _SignInScreenState extends State<SignInScreen> {
                               labelText: 'كلمة المرور',
                               prefixIcon: const Icon(Icons.lock_outline),
                               suffixIcon: IconButton(
+                                tooltip: _hidden ? 'إظهار' : 'إخفاء',
                                 onPressed: () => setState(() => _hidden = !_hidden),
                                 icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),
                               ),
@@ -103,10 +136,15 @@ class _SignInScreenState extends State<SignInScreen> {
                           Align(
                             alignment: AlignmentDirectional.centerEnd,
                             child: TextButton(
-                              onPressed: () => context.push('/forgot-password'),
+                              onPressed: _forgotPassword,
                               child: const Text('نسيت كلمة المرور؟'),
                             ),
                           ),
+                          if (_success != null && _error == null)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: NoticeBanner(_success!, tone: Tone.success, icon: Icons.check_circle_outline),
+                            ),
                           if (_error != null)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 12),

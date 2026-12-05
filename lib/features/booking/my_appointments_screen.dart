@@ -9,7 +9,7 @@ import 'owner_appointment.dart';
 
 /// Pill colour for an appointment status: upcoming emerald, completed juniper, cancelled red, past grey.
 Tone appointmentTone(OwnerAppointment a) => switch (a.status) {
-      'cancelled' => Tone.danger,
+      'cancelled' || 'missed' => Tone.danger,
       'completed' => Tone.brand,
       _ => a.isUpcoming ? Tone.accent : Tone.neutral,
     };
@@ -69,7 +69,8 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
                 onTap: () => _open(a),
                 leading: VetWithAnimal(vetGender: a.vetGender, species: a.animalSpecies),
                 title: '${a.animalName} · ${a.vetName}',
-                subtitle: formatDayTime(a.startsAt),
+                // US-41: a follow-up says so under the time.
+                subtitle: a.isFollowUp ? '${formatDayTime(a.startsAt)} · متابعة' : formatDayTime(a.startsAt),
                 trailing: StatusPill(a.statusLabel, tone: appointmentTone(a)),
               ),
             ),

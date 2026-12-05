@@ -16,6 +16,9 @@ import 'case_validation.dart';
 import 'cases_repository.dart';
 import 'media_attachments_field.dart';
 
+/// What the form returns after it sent the case (the cases list then shows «المرسلة»).
+const caseSent = 'sent';
+
 /// US-03 (written description), US-04 (voice, from the voice feature), US-05 (media), US-06 (draft)
 /// and US-07 (submit).
 class CaseFormScreen extends StatefulWidget {
@@ -157,7 +160,7 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
           actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('حسناً'))],
         ),
       );
-      if (mounted) context.leave('/cases', true);
+      if (mounted) context.leave('/cases', caseSent);
     } catch (e) {
       if (mounted) {
         showSnack(context, friendlyError(e, {'missing_description': 'أضف وصفاً مكتوباً أو صوتياً قبل الإرسال.'}), error: true);
@@ -192,7 +195,8 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
     }
     final hasAnimal = _animalId != null;
     return Scaffold(
-      appBar: AppBar(title: Text(_caseId == null ? 'حالة جديدة' : 'تعديل المسودة')),
+      // The title follows how the page opened: saving a new case on the way to sending it is not editing a draft.
+      appBar: AppBar(title: Text(widget.caseId == null ? 'حالة جديدة' : 'تعديل المسودة')),
       body: AbsorbPointer(
         absorbing: _busy,
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
@@ -221,7 +225,7 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
               const SizedBox(height: 4),
               Text('أو سجّل وصفاً صوتياً:', style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Palette.muted)),
               const SizedBox(height: 8),
-              VoiceRecorderField(value: _voice, onChanged: _onVoiceChanged),
+              VoiceRecorderField(value: _voice, onChanged: _onVoiceChanged, enabled: hasAnimal),
               if (_voice != null) ...[
                 const SizedBox(height: 14),
                 TranscriptField(controller: _transcript, onTranscribe: _transcribe, onSaveCorrection: _onSaveCorrection),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/consultation_sections.dart';
 import '../../core/formatting.dart';
+import '../../core/supabase.dart';
 import '../../core/widgets.dart';
 import 'outcome.dart';
 import 'outcomes_repository.dart';
@@ -14,20 +15,32 @@ class OutcomeViewScreen extends StatelessWidget {
 
   final String appointmentId;
 
-  Future<(Outcome?, List<Referral>)> _load() async {
+  /// The outcome and the case's referrals; without an outcome, who missed the consultation if one side did (US-43).
+  Future<(Outcome?, List<Referral>, String?)> _load() async {
     final repo = OutcomesRepository();
     final outcome = await repo.forAppointment(appointmentId);
-    final referrals = outcome == null ? <Referral>[] : await repo.referralsForCase(outcome.caseId);
-    return (outcome, referrals);
+    if (outcome == null) {
+      final a = await db.from('appointments').select('status, no_show_by').eq('id', appointmentId).maybeSingle();
+      return (null, <Referral>[], a?['status'] == 'missed' ? (a?['no_show_by'] as String? ?? 'owner') : null);
+    }
+    return (outcome, await repo.referralsForCase(outcome.caseId), null);
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('نتيجة الاستشارة')),
-        body: AsyncView<(Outcome?, List<Referral>)>(
+        body: AsyncView<(Outcome?, List<Referral>, String?)>(
           load: _load,
           builder: (context, data, _) {
-            final (o, referrals) = data;
+            final (o, referrals, missedBy) = data;
+            if (o == null && missedBy != null) {
+              return EmptyState(
+                icon: Icons.event_busy_outlined,
+                message: missedBy == 'vet'
+                    ? 'لم ينضم الطبيب إلى هذه الاستشارة، فلا نتيجة لها.\nيمكنك حجز موعد جديد من «مواعيدي».'
+                    : 'أُغلقت هذه الاستشارة لأنك لم تنضم إليها، فلا نتيجة لها.\nيمكنك حجز موعد جديد من «مواعيدي».',
+              );
+            }
             if (o == null) {
               // A section (a treatment note) can arrive before the outcome is approved: show it under the message.
               return ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
