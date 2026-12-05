@@ -62,7 +62,7 @@ class OwnerAppointment {
         'cancelled' => 'ملغى',
         'completed' => 'مكتمل',
         'missed' => noShowBy == 'vet' ? 'لم ينضم الطبيب' : 'لم تنضم',
-        _ => isUpcoming ? 'قادم' : 'انتهى',
+        _ => !isUpcoming ? 'انتهى' : startsAt.isAfter(DateTime.now()) ? 'قادم' : 'جارية الآن',
       };
 
   factory OwnerAppointment.fromMap(Map<String, dynamic> m) => OwnerAppointment(

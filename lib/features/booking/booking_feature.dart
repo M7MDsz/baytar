@@ -22,7 +22,11 @@ final bookingFeature = Feature(
   routes: [
     GoRoute(
       path: '/book/:vetId',
-      builder: (_, s) => BookingScreen(vetId: s.pathParameters['vetId']!, vetName: s.uri.queryParameters['name']),
+      builder: (_, s) => BookingScreen(
+        vetId: s.pathParameters['vetId']!,
+        vetName: s.uri.queryParameters['name'],
+        caseId: s.uri.queryParameters['case'],
+      ),
     ),
     GoRoute(
       path: '/appointments/:id',

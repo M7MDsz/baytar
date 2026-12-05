@@ -8,16 +8,22 @@ import '../../core/widgets.dart';
 import 'booking_repository.dart';
 import 'slot_picker.dart';
 
-/// Path used by the veterinarian profile (US-10) to start a booking.
-String bookingPath(String vetId, {String? vetName}) =>
-    '/book/$vetId${vetName == null ? '' : '?name=${Uri.encodeComponent(vetName)}'}';
+/// Path used by the veterinarian profile (US-10) to start a booking; [caseId] chooses that case already (rebooking
+/// after a missed consultation, US-43).
+String bookingPath(String vetId, {String? vetName, String? caseId}) {
+  final query = {'name': ?vetName, 'case': ?caseId};
+  return Uri(path: '/book/$vetId', queryParameters: query.isEmpty ? null : query).toString();
+}
 
 /// US-11: pick one free slot and one submitted case, then confirm.
 class BookingScreen extends StatefulWidget {
-  const BookingScreen({super.key, required this.vetId, this.vetName});
+  const BookingScreen({super.key, required this.vetId, this.vetName, this.caseId});
 
   final String vetId;
   final String? vetName;
+
+  /// A case to choose already, if it can still be booked.
+  final String? caseId;
 
   @override
   State<BookingScreen> createState() => _BookingScreenState();
@@ -25,7 +31,10 @@ class BookingScreen extends StatefulWidget {
 
 class _BookingScreenState extends State<BookingScreen> {
   final _repo = BookingRepository();
-  late final Future<List<BookableCase>> _cases = _repo.bookableCases();
+  late final Future<List<BookableCase>> _cases = _repo.bookableCases().then((cases) {
+    if (cases.any((c) => c.id == widget.caseId)) _caseId ??= widget.caseId;
+    return cases;
+  });
   FreeSlot? _slot;
   String? _caseId;
   bool _busy = false;

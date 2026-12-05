@@ -759,7 +759,11 @@ class BusyButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final child = busy
-        ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Palette.juniper))
+        ? SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2.5, color: Palette.juniper, semanticsLabel: label),
+          )
         : Text(label);
     if (icon == null || busy) return PressScale(child: FilledButton(onPressed: busy ? null : onPressed, child: child));
     return PressScale(child: FilledButton.icon(onPressed: onPressed, icon: Icon(icon), label: child));

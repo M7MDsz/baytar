@@ -125,6 +125,7 @@ class _SignInScreenState extends State<SignInScreen> {
                               labelText: 'كلمة المرور',
                               prefixIcon: const Icon(Icons.lock_outline),
                               suffixIcon: IconButton(
+                                tooltip: _hidden ? 'إظهار' : 'إخفاء',
                                 onPressed: () => setState(() => _hidden = !_hidden),
                                 icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),
                               ),

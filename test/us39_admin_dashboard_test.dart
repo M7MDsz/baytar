@@ -52,7 +52,8 @@ void main() {
     });
 
     test('a period with no activity shows zeros, never a division by zero', () {
-      expect(zero.serviceRows.map((r) => r.$2), ['0', '0', '0', '0', '0', '0.0', '0', '0']);
+      // No ratings means no average: «—», not «0.0» (QA of 5 Dec).
+      expect(zero.serviceRows.map((r) => r.$2), ['0', '0', '0', '0', '0', '—', '0', '0']);
       expect(zero.summaryRows.every((r) => r.$2 == 0 && r.$3 == 0), isTrue);
     });
 
