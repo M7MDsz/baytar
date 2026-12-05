@@ -38,6 +38,7 @@ class Feature {
     this.routes = const [],
     this.tabs = const [],
     this.publicPaths = const [],
+    this.openPaths = const [],
     this.roleGuards = const {},
     this.onSignedIn,
     this.consultationSections = const [],
@@ -47,8 +48,11 @@ class Feature {
   final List<RouteBase> routes;
   final List<HomeTab> tabs;
 
-  /// Paths that can be opened without signing in (sign-in, sign-up, ...).
+  /// Paths that can be opened without signing in (sign-in, sign-up, ...). Signed-in users are sent to their start page.
   final List<String> publicPaths;
+
+  /// Paths anyone can open, signed in or not, and stay on (Sprint 4: checking a consultation record's code, US-44).
+  final List<String> openPaths;
 
   /// Path prefix -> roles allowed to open it. Anyone else is sent to /forbidden.
   final Map<String, Set<UserRole>> roleGuards;
