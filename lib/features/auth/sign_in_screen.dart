@@ -25,6 +25,20 @@ class _SignInScreenState extends State<SignInScreen> {
   bool _hidden = true;
   String? _error;
 
+  /// US-40: shown after a password reset.
+  String? _success;
+
+  Future<void> _forgotPassword() async {
+    final email = await context.push<String>('/forgot-password');
+    if (email == null || !mounted) return;
+    setState(() {
+      _email.text = email;
+      _password.clear();
+      _error = null;
+      _success = 'تم تغيير كلمة المرور وتسجيل الخروج من كل الأجهزة. سجّل الدخول بكلمة المرور الجديدة.';
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -39,7 +53,10 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _submit() async {
-    setState(() => _error = null);
+    setState(() {
+      _error = null;
+      _success = null;
+    });
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
     try {
@@ -118,10 +135,15 @@ class _SignInScreenState extends State<SignInScreen> {
                           Align(
                             alignment: AlignmentDirectional.centerEnd,
                             child: TextButton(
-                              onPressed: () => context.push('/forgot-password'),
+                              onPressed: _forgotPassword,
                               child: const Text('نسيت كلمة المرور؟'),
                             ),
                           ),
+                          if (_success != null && _error == null)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: NoticeBanner(_success!, tone: Tone.success, icon: Icons.check_circle_outline),
+                            ),
                           if (_error != null)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 12),
