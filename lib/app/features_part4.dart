@@ -1,5 +1,6 @@
 import '../features/admin/admin_feature.dart';
 import '../features/case_review/case_review_feature.dart';
+import '../features/follow_ups/follow_ups_feature.dart';
 import '../features/reschedule/reschedule_feature.dart';
 import '../features/treatment_notes/treatment_notes_feature.dart';
 import '../features/vet_cases/vet_cases_feature.dart';
@@ -14,4 +15,5 @@ final part4Features = <Feature>[
   rescheduleFeature,
   vetCasesFeature,
   treatmentNotesFeature,
+  followUpsFeature,
 ];

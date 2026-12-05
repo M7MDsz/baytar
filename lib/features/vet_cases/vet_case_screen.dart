@@ -58,7 +58,7 @@ class _VetCaseScreenState extends State<VetCaseScreen> {
     final referrals = await db.from('referrals').select().eq('case_id', widget.caseId).order('created_at');
     final appointment = await db
         .from('appointments')
-        .select('id, starts_at, status, started_at, vet_joined_at, ended_at')
+        .select('id, starts_at, status, started_at, vet_joined_at, ended_at, follow_up_of')
         .eq('case_id', widget.caseId)
         .eq('vet_id', currentUserId!)
         .neq('status', 'cancelled')
@@ -148,6 +148,8 @@ class _VetCaseScreenState extends State<VetCaseScreen> {
                 ),
                 const SizedBox(height: 8),
               ],
+              if (appt != null && appt['follow_up_of'] != null)
+                const NoticeBanner('موعد متابعة: استشارك المالك في هذه الحالة من قبل.', icon: Icons.event_repeat_rounded),
               if (appt != null && appt['started_at'] != null)
                 FilledButton.tonalIcon(
                   style: tonalButton,

@@ -9,6 +9,7 @@ import '../../core/supabase.dart';
 import '../../core/widgets.dart';
 import '../consultation/consultation_feature.dart';
 import '../consultation/join_window.dart';
+import '../follow_ups/follow_up_section.dart';
 import '../reschedule/appointment_change.dart';
 import 'booking_repository.dart';
 import 'my_appointments_screen.dart';
@@ -84,6 +85,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                 InfoRow('رقم الحالة', a.caseNumber),
                 InfoRow('الحالة', a.statusLabel),
               ]),
+              if (a.isFollowUp) FollowsLink(a.followUpOf!),
               const SizedBox(height: 16),
               if (a.status == 'booked' && a.isUpcoming)
                 FilledButton.icon(
