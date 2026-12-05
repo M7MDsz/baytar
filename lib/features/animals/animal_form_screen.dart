@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -38,7 +36,7 @@ class _AnimalFormScreenState extends State<AnimalFormScreen> {
   String? _sex;
   DateTime? _birthDate;
   String? _photoPath;
-  File? _newPhoto;
+  XFile? _newPhoto;
   bool _loading = false;
   bool _saving = false;
 
@@ -77,12 +75,12 @@ class _AnimalFormScreenState extends State<AnimalFormScreen> {
   Future<void> _pickPhoto() async {
     final file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600);
     if (file == null) return;
-    final ext = extensionOf(file.path);
+    final ext = extensionOf(file.name);
     if (!['jpg', 'jpeg', 'png'].contains(ext)) {
       if (mounted) showSnack(context, 'الصورة يجب أن تكون JPG أو PNG', error: true);
       return;
     }
-    setState(() => _newPhoto = File(file.path));
+    setState(() => _newPhoto = file);
   }
 
   Future<void> _pickBirthDate() async {
@@ -151,7 +149,7 @@ class _AnimalFormScreenState extends State<AnimalFormScreen> {
                     onTap: _pickPhoto,
                     child: Stack(clipBehavior: Clip.none, children: [
                       _newPhoto != null
-                          ? CircleAvatar(radius: 52, backgroundImage: FileImage(_newPhoto!))
+                          ? CircleAvatar(radius: 52, backgroundImage: pickedImage(_newPhoto!.path))
                           : AnimalPhoto(path: _photoPath, species: _species, radius: 52),
                       PositionedDirectional(
                         bottom: 0,

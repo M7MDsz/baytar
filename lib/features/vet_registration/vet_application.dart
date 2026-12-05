@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import '../../core/storage.dart';
 import '../../core/supabase.dart';
 
@@ -36,7 +34,7 @@ class VetApplication {
 
   final String licenseNumber;
   final DateTime licenseExpiry;
-  final File licenseFile;
+  final PickedFile licenseFile;
   final List<String> specialties;
   final List<String> animalTypes;
   final List<String> languages;
@@ -50,8 +48,8 @@ class VetApplication {
 
   /// Uploads the license and creates the Pending verification profile. Needs a signed-in vet account.
   Future<void> submit() async {
-    final ext = extensionOf(licenseFile.path);
-    final path = await uploadFile(
+    final ext = licenseFile.extension;
+    final path = await uploadPicked(
       'licenses',
       userFilePath('license', ext),
       licenseFile,

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
@@ -24,11 +25,12 @@ class MediaAttachmentsField extends StatelessWidget {
         ? await picker.pickVideo(source: ImageSource.gallery, maxDuration: const Duration(minutes: 3))
         : await picker.pickImage(source: ImageSource.gallery);
     if (file == null) return;
-    final ext = extensionOf(file.path);
+    // The name, not the path: in a browser the path is a blob: URL with no extension.
+    final ext = extensionOf(file.name);
     final size = await file.length();
     int? seconds;
     if (videoExtensions.contains(ext)) {
-      final controller = VideoPlayerController.file(File(file.path));
+      final controller = _localVideo(file.path);
       try {
         await controller.initialize();
         seconds = controller.value.duration.inSeconds;
@@ -42,7 +44,10 @@ class MediaAttachmentsField extends StatelessWidget {
       showSnack(context, reason, error: true);
       return;
     }
-    onChanged([...items, MediaItem(kind: mediaKind(ext), sizeBytes: size, localPath: file.path, durationSeconds: seconds)]);
+    onChanged([
+      ...items,
+      MediaItem(kind: mediaKind(ext), sizeBytes: size, localPath: file.path, localName: file.name, durationSeconds: seconds),
+    ]);
   }
 
   void _preview(BuildContext context, MediaItem m) => showDialog<void>(
@@ -133,9 +138,7 @@ class _PreviewState extends State<_Preview> {
     final m = widget.item;
     if (m.remotePath != null) _url = await signedUrl(mediaBucket, m.remotePath!);
     if (m.isVideo) {
-      _video = m.localPath != null
-          ? VideoPlayerController.file(File(m.localPath!))
-          : VideoPlayerController.networkUrl(Uri.parse(_url!));
+      _video = m.localPath != null ? _localVideo(m.localPath!) : VideoPlayerController.networkUrl(Uri.parse(_url!));
       await _video!.initialize();
       await _video!.play();
     }
@@ -156,8 +159,12 @@ class _PreviewState extends State<_Preview> {
       if (v == null || !v.value.isInitialized) return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()));
       return AspectRatio(aspectRatio: v.value.aspectRatio, child: VideoPlayer(v));
     }
-    if (m.localPath != null) return Image.file(File(m.localPath!));
+    if (m.localPath != null) return Image(image: pickedImage(m.localPath!));
     if (_url == null) return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()));
     return Image.network(_url!);
   }
 }
+
+/// A video the user just picked: its blob: URL in a browser, the file on a phone.
+VideoPlayerController _localVideo(String localPath) =>
+    kIsWeb ? VideoPlayerController.networkUrl(Uri.parse(localPath)) : VideoPlayerController.file(File(localPath));

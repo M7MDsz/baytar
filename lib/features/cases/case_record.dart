@@ -1,12 +1,24 @@
 import '../../core/formatting.dart';
 
 class MediaItem {
-  const MediaItem({required this.kind, required this.sizeBytes, this.id, this.localPath, this.remotePath, this.durationSeconds});
+  const MediaItem({
+    required this.kind,
+    required this.sizeBytes,
+    this.id,
+    this.localPath,
+    this.localName,
+    this.remotePath,
+    this.durationSeconds,
+  });
 
   final String? id;
   final String kind;
   final int sizeBytes;
   final String? localPath;
+
+  /// The picked file's name. In a browser [localPath] is a blob: URL with no extension, so the extension is read
+  /// from here.
+  final String? localName;
   final String? remotePath;
   final int? durationSeconds;
 
