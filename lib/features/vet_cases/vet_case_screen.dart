@@ -14,6 +14,7 @@ import '../case_summary/summary_card.dart';
 import '../case_summary/summary_review_panel.dart';
 import '../cases/case_record.dart';
 import '../consultation/join_window.dart';
+import '../no_show/no_show_widgets.dart';
 import '../outcomes/outcome.dart';
 import '../outcomes/referral_card.dart';
 import '../treatment_notes/treatment_notes_section.dart';
@@ -58,7 +59,7 @@ class _VetCaseScreenState extends State<VetCaseScreen> {
     final referrals = await db.from('referrals').select().eq('case_id', widget.caseId).order('created_at');
     final appointment = await db
         .from('appointments')
-        .select('id, starts_at, status, started_at, vet_joined_at, ended_at')
+        .select('id, starts_at, status, started_at, vet_joined_at, owner_joined_at, ended_at, no_show_by, follow_up_of')
         .eq('case_id', widget.caseId)
         .eq('vet_id', currentUserId!)
         .neq('status', 'cancelled')
@@ -148,14 +149,28 @@ class _VetCaseScreenState extends State<VetCaseScreen> {
                 ),
                 const SizedBox(height: 8),
               ],
-              if (appt != null && appt['started_at'] != null)
+              if (appt != null && appt['follow_up_of'] != null)
+                const NoticeBanner('موعد متابعة: استشارك المالك في هذه الحالة من قبل.', icon: Icons.event_repeat_rounded),
+              if (appt != null && startsAt != null)
+                NoShowButton(
+                  appointmentId: appt['id'] as String,
+                  role: UserRole.vet,
+                  startsAt: startsAt,
+                  status: appt['status'] as String,
+                  endedAt: parseTsOrNull(appt['ended_at']),
+                  myJoinedAt: parseTsOrNull(appt['vet_joined_at']),
+                  otherJoinedAt: parseTsOrNull(appt['owner_joined_at']),
+                  onReported: _refresh,
+                ),
+              if (appt != null && appt['status'] == 'missed') VetMissedBanner(noShowBy: appt['no_show_by'] as String?),
+              if (appt != null && appt['started_at'] != null && appt['status'] != 'missed')
                 FilledButton.tonalIcon(
                   style: tonalButton,
                   onPressed: () => context.push(outcomeFormPath(appt['id'] as String)),
                   icon: const Icon(Icons.edit_note_rounded),
                   label: const Text('توثيق نتيجة الاستشارة'),
                 ),
-              if (appt != null && appt['started_at'] != null) ...[
+              if (appt != null && appt['started_at'] != null && appt['status'] != 'missed') ...[
                 TreatmentNotesSection(appointmentId: appt['id'] as String, caseId: c.id),
                 const SizedBox(height: 16),
               ],

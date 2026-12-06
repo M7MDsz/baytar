@@ -9,6 +9,8 @@ import '../../core/supabase.dart';
 import '../../core/widgets.dart';
 import '../consultation/consultation_feature.dart';
 import '../consultation/join_window.dart';
+import '../follow_ups/follow_up_section.dart';
+import '../no_show/no_show_widgets.dart';
 import '../reschedule/appointment_change.dart';
 import 'booking_repository.dart';
 import 'my_appointments_screen.dart';
@@ -84,6 +86,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                 InfoRow('رقم الحالة', a.caseNumber),
                 InfoRow('الحالة', a.statusLabel),
               ]),
+              if (a.isFollowUp) FollowsLink(a.followUpOf!),
               const SizedBox(height: 16),
               if (a.status == 'booked' && a.isUpcoming)
                 FilledButton.icon(
@@ -96,6 +99,17 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                   icon: const Icon(Icons.video_call),
                   label: const Text('الانضمام إلى الاستشارة'),
                 ),
+              NoShowButton(
+                appointmentId: a.id,
+                role: UserRole.owner,
+                startsAt: a.startsAt,
+                status: a.status,
+                endedAt: a.endedAt,
+                myJoinedAt: a.ownerJoinedAt,
+                otherJoinedAt: a.vetJoinedAt,
+                onReported: () => setState(() => _key = UniqueKey()),
+              ),
+              if (a.status == 'missed') OwnerMissedBanner(noShowBy: a.noShowBy, vetId: a.vetId, vetName: a.vetName, caseId: a.caseId),
               if (changeable) ...[
                 const SizedBox(height: 8),
                 OutlinedButton.icon(onPressed: _reschedule, icon: const Icon(Icons.edit_calendar), label: const Text('تغيير الموعد')),
