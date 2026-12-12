@@ -6,6 +6,7 @@ import '../../core/storage.dart';
 import '../../l10n/l10n.dart';
 import '../cases/case_record.dart';
 import '../cases/cases_repository.dart';
+import '../cases/media_viewer.dart';
 
 /// Read-only thumbnails of a case's photos and videos; tap to open full size.
 class MediaGallery extends StatelessWidget {
@@ -28,7 +29,7 @@ class MediaGallery extends StatelessWidget {
           builder: (context, snap) => InkWell(
             borderRadius: BorderRadius.circular(Radii.tile),
             onTap: snap.hasData
-                ? () => showDialog<void>(context: context, builder: (_) => Dialog(child: _Full(item: m, url: snap.data!)))
+                ? () => showMediaDialog(context, isVideo: m.isVideo, child: _Full(item: m, url: snap.data!))
                 : null,
             child: Container(
               width: 100,

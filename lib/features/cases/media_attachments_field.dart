@@ -12,6 +12,7 @@ import '../../l10n/l10n.dart';
 import 'case_record.dart';
 import 'cases_repository.dart';
 import 'media_rules.dart';
+import 'media_viewer.dart';
 
 /// US-05: optional photos and short videos, with preview and remove before submitting.
 class MediaAttachmentsField extends StatelessWidget {
@@ -51,10 +52,7 @@ class MediaAttachmentsField extends StatelessWidget {
     ]);
   }
 
-  void _preview(BuildContext context, MediaItem m) => showDialog<void>(
-        context: context,
-        builder: (_) => Dialog(child: _Preview(item: m)),
-      );
+  void _preview(BuildContext context, MediaItem m) => showMediaDialog(context, isVideo: m.isVideo, child: _Preview(item: m));
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -63,10 +61,7 @@ class MediaAttachmentsField extends StatelessWidget {
             for (final m in items)
               InputChip(
                 avatar: Icon(m.isVideo ? Icons.movie_outlined : Icons.image_outlined),
-                label: Text(l10n.cases.mediaChip(
-                  m.isVideo ? l10n.cases.video : l10n.cases.photo,
-                  (m.sizeBytes / 1048576).toStringAsFixed(1),
-                )),
+                label: Text(l10n.cases.mediaChip(m.isVideo ? l10n.cases.video : l10n.cases.photo, mediaSizeLabel(m.sizeBytes))),
                 onPressed: () => _preview(context, m),
                 onDeleted: () => onChanged([...items]..remove(m)),
                 deleteButtonTooltipMessage: l10n.cases.remove,

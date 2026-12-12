@@ -53,8 +53,10 @@ class CasesStrings extends _Strings {
   String get photo => _t('صورة', 'Photo');
   String get video => _t('فيديو', 'Video');
 
-  /// One attachment chip: its kind and its size in megabytes, e.g. «صورة · 1.2 م.ب».
-  String mediaChip(String kind, String megabytes) => _t('$kind · $megabytes م.ب', '$kind · $megabytes MB');
+  /// One attachment chip: its kind and its size, e.g. «صورة · 1.2 م.ب» or «صورة · 9 ك.ب».
+  String mediaChip(String kind, String size) => '$kind · $size';
+  String megabytes(String n) => _t('$n م.ب', '$n MB');
+  String kilobytes(String n) => _t('$n ك.ب', '$n KB');
   String get remove => _t('إزالة', 'Remove');
   String get mediaRules => _t(
         'اختياري · JPG أو PNG أو MP4 حتى 3 دقائق · 30 ميجابايت كحد أقصى',
