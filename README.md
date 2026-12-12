@@ -57,6 +57,11 @@ Send Email hook pointing at `<project URL>/functions/v1/send-email` with the sam
 Push also needs `android/app/google-services.json` from the Firebase console, and two rows in `app_config`:
 `push_url` (the push-dispatch function URL) and `push_secret` (same value as `PUSH_WEBHOOK_SECRET`).
 
+Signed Android release: keep a `key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) and its
+keystore outside the repository, set `BAYTAR_KEY_PROPERTIES` to its path (or put it at `android/key.properties`, which
+is git-ignored), then `flutter build apk --release --dart-define-from-file=env.json`. Without it, release builds are
+signed with the debug key.
+
 Administrators are not created from the app. Promote an account in SQL:
 `update profiles set role = 'admin' where email = '...';`
 
