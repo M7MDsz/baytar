@@ -6,7 +6,9 @@ review assigned cases, run the consultation and document the outcome. Administra
 
 SWE 444 team project, King Saud University.
 
-- **Languages:** TODO
+- **Languages:** Arabic (the default, right to left) and English (left to right). Switch on the sign-in page or under
+  Account > Language; the choice is saved on the device. On the web, `?lang=en` or `?lang=ar` in the address picks it.
+  The consultation record PDF, the AI summary and voice transcripts stay in Arabic.
 - **Live demo:** TODO
 
 ## Stack
@@ -18,7 +20,7 @@ SWE 444 team project, King Saud University.
 | Video | LiveKit Cloud (token issued by the `consultation-token` function) |
 | Push | Firebase Cloud Messaging (sent by the `push-dispatch` function) |
 | AI | Google Gemini: the Arabic transcript of a voice description (`transcribe-voice`) and the case summary for the veterinarian (`summarize-case`), with a fallback to other models when one is out of quota |
-| Email | Arabic emails with a 6-digit code (sign-up, password reset), sent through the team's email relay (an Apps Script web app in the team's bot Gmail) by the Auth Send Email hook (`send-email`) and the `password-reset` function. Demo accounts (`@example.com`) cannot receive mail: their codes go to the `mail_outbox` table, which the class-demo inbox shows |
+| Email | Emails with a 6-digit code, in Arabic and then English in the same email (sign-up, password reset), sent through the team's email relay (an Apps Script web app in the team's bot Gmail) by the Auth Send Email hook (`send-email`) and the `password-reset` function. Demo accounts (`@example.com`) cannot receive mail: their codes go to the `mail_outbox` table, which the class-demo inbox shows |
 
 ## Run it
 
