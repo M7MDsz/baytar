@@ -50,7 +50,15 @@ Deno.test("relay replies: sent, duplicate, refused for good, or lost", () => {
     kind: "refused",
     error: "daily quota reached",
   });
+  assertEquals(readReply(200, '{"ok":false,"error":"unauthorized"}'), { kind: "refused", error: "unauthorized" });
+  assertEquals(readReply(200, '{"ok":false,"error":"bad recipient"}'), { kind: "refused", error: "bad recipient" });
+  assertEquals(readReply(200, '{"ok":false}'), { kind: "refused", error: "refused" });
   assertEquals(readReply(200, '{"ok":false,"error":"POST only"}'), { kind: "unknown", error: "answered_as_get" });
+  const serverError = "Exception: Ein Serverfehler ist aufgetreten. Bitte versuchen Sie es später erneut.";
+  assertEquals(readReply(200, JSON.stringify({ ok: false, error: serverError })), {
+    kind: "unknown",
+    error: serverError,
+  });
   assertEquals(readReply(404, "<html>Not Found</html>"), { kind: "unknown", error: "no_json_reply_404" });
   assertEquals(readReply(200, "null"), { kind: "unknown", error: "odd_reply_200" });
 });
@@ -80,6 +88,16 @@ Deno.test("a clear refusal is final: no second try", async () => {
     tries: 1,
   });
   assertEquals(bodies.length, 1);
+});
+
+Deno.test("a Google server error the relay caught is retried with the same id, and the next try lands", async () => {
+  const { fetcher, bodies } = fakeFetch([
+    '{"ok":false,"error":"Exception: Server error occurred. Please try again later."}',
+    '{"ok":true}',
+  ]);
+  assertEquals(await sendThroughRelay(mail, config, opts(fetcher)), { ok: true, duplicate: false, tries: 2 });
+  assertEquals(bodies.length, 2);
+  assertEquals(new Set(bodies).size, 1);
 });
 
 Deno.test("a retry the relay already sent comes back as a duplicate, which counts as sent", async () => {

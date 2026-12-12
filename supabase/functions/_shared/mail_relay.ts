@@ -3,8 +3,10 @@
 //   {secret, id, to, subject, text, html, name} -> {"ok": true} | {"ok": true, "duplicate": true} | {"ok": false, "error"}
 // Google loses roughly one reply in four (an HTML error page, or the POST answered as a GET with "POST only"), so it is
 // unknown whether that message went out. Every message therefore carries its own id, the relay skips an id it has
-// already sent, and a lost reply is retried up to MAX_TRIES times. A clear refusal (unauthorized, bad recipient,
-// daily quota reached) is final. Pure apart from the `fetch` and `sleep` it is given, so it is unit tested.
+// already sent, and a lost reply is retried up to MAX_TRIES times. The relay's own refusals (unauthorized, bad
+// recipient, daily quota reached) are final. Any other error is a Google exception the relay caught, most often a
+// passing "server error, please try again later", so it is retried too. Pure apart from the `fetch` and `sleep` it is
+// given, so it is unit tested.
 
 export const SENDER_NAME = "Baytar · بيطار";
 export const MAX_TRIES = 3;
@@ -20,6 +22,9 @@ export type Relay = (mail: Mail) => Promise<RelayResult>;
 export function isDemoAddress(email: string): boolean {
   return /@(?:[^@\s]+\.)?example\.(?:com|net|org)$/i.test(email.trim());
 }
+
+/** The relay's own refusals: sending the same message again cannot change them. */
+export const FINAL_REFUSALS = ["unauthorized", "bad recipient", "daily quota reached"];
 
 /** The relay's answer to one POST: sent, refused for good, or unknown (the reply was lost) and worth another try. */
 export function readReply(status: number, body: string): { kind: "sent"; duplicate: boolean } | {
@@ -37,7 +42,11 @@ export function readReply(status: number, body: string): { kind: "sent"; duplica
   if (r.ok === true) return { kind: "sent", duplicate: r.duplicate === true };
   const error = typeof r.error === "string" && r.error ? r.error : "refused";
   // "POST only" comes from doGet: Google turned the POST into a GET, so doPost may not have run.
-  return error === "POST only" ? { kind: "unknown", error: "answered_as_get" } : { kind: "refused", error };
+  if (error === "POST only") return { kind: "unknown", error: "answered_as_get" };
+  if (error === "refused" || FINAL_REFUSALS.includes(error)) return { kind: "refused", error };
+  // A Google exception the relay caught, such as "Exception: Server error occurred. Please try again later." (in the
+  // bot account's language). The relay marks an id as sent only after the email went out, so trying again is safe.
+  return { kind: "unknown", error };
 }
 
 /**
