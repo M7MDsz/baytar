@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../l10n/l10n.dart';
 import 'supabase.dart';
 
 enum UserRole { owner, vet, admin }
@@ -17,7 +18,7 @@ class UnknownRole implements Exception {
   String toString() => 'UnknownRole($role)';
 }
 
-const unknownRoleNotice = 'لا يمكن فتح هذا الحساب في التطبيق. تواصل مع فريق بيطار.';
+String get unknownRoleNotice => l10n.common.unknownRole;
 
 UserRole parseRole(String role) => UserRole.values.asNameMap()[role] ?? (throw UnknownRole(role));
 
@@ -75,7 +76,7 @@ class Session extends ChangeNotifier {
 
   /// US-40: a password reset on another device ends this session at once; the database then refuses its requests
   /// (refuse_ended_session). The app checks every 30 seconds and whenever it comes back to the screen.
-  static const sessionEndedNotice = 'انتهت هذه الجلسة لأن كلمة مرور الحساب تغيّرت. سجّل الدخول بكلمة المرور الجديدة.';
+  static String get sessionEndedNotice => l10n.common.sessionEnded;
   Timer? _aliveTimer;
   AppLifecycleListener? _lifecycle;
   bool _ending = false;

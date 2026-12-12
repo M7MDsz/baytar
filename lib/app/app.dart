@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/session.dart';
+import '../l10n/l10n.dart';
 import 'features.dart';
 import 'router.dart';
 import 'theme.dart';
@@ -24,14 +25,16 @@ class _BaytarAppState extends State<BaytarApp> {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp.router(
-        title: 'بيطار',
-        debugShowCheckedModeBanner: false,
-        // Arabic first: the whole app is right-to-left.
-        locale: const Locale('ar'),
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        theme: buildTheme(),
-        routerConfig: appRouter,
+  Widget build(BuildContext context) => AppLanguageScope(
+        builder: (context, locale) => MaterialApp.router(
+          onGenerateTitle: (_) => l10n.common.appName,
+          debugShowCheckedModeBanner: false,
+          // Arabic first: the app is right-to-left unless the user chose English (left-to-right).
+          locale: locale,
+          supportedLocales: AppLanguage.supported,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: buildTheme(),
+          routerConfig: appRouter,
+        ),
       );
 }

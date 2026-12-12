@@ -13,7 +13,7 @@ final animalsFeature = Feature(
     HomeTab(
       roles: {UserRole.owner},
       order: 10,
-      label: 'حيواناتي',
+      label: (s) => s.common.tabMyAnimals,
       icon: Icons.pets,
       path: '/animals',
       builder: (_) => const AnimalsScreen(),

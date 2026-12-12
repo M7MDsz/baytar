@@ -17,7 +17,7 @@ final vetRegistrationFeature = Feature(
     HomeTab(
       roles: {UserRole.vet},
       order: 70,
-      label: 'ملفي',
+      label: (s) => s.common.tabMyProfile,
       icon: Icons.badge_outlined,
       path: '/vet/profile',
       builder: (_) => const VetStatusScreen(),

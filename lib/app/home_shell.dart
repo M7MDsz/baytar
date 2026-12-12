@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/session.dart';
+import '../l10n/l10n.dart';
 import 'feature.dart';
 import 'theme.dart';
 
@@ -162,7 +163,7 @@ class _NavItem extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: tab.label,
+      label: tab.label(l10n),
       excludeSemantics: true,
       child: InkResponse(
         onTap: onTap,
@@ -183,7 +184,7 @@ class _NavItem extends StatelessWidget {
                   color: color,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                 ),
-            child: Text(tab.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+            child: Text(tab.label(l10n), maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ]),
       ),

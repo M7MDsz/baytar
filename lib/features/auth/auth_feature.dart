@@ -25,7 +25,7 @@ final authFeature = Feature(
     HomeTab(
       roles: UserRole.values.toSet(),
       order: 90,
-      label: 'حسابي',
+      label: (s) => s.common.tabMyAccount,
       icon: Icons.person_outline,
       path: '/account',
       builder: (_) => const AccountScreen(),

@@ -12,7 +12,7 @@ final casesFeature = Feature(
     HomeTab(
       roles: {UserRole.owner},
       order: 20,
-      label: 'حالاتي',
+      label: (s) => s.common.tabMyCases,
       icon: Icons.assignment_outlined,
       path: '/cases',
       builder: (_) => const CasesScreen(),

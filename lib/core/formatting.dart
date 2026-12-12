@@ -1,14 +1,21 @@
 import 'package:intl/intl.dart';
 
-final _day = DateFormat('EEEE d MMMM', 'ar');
-final _dayTime = DateFormat('EEEE d MMMM، h:mm a', 'ar');
-final _time = DateFormat('h:mm a', 'ar');
-final _date = DateFormat('yyyy/MM/dd');
+import '../l10n/l10n.dart';
 
-String formatDay(DateTime d) => _day.format(d.toLocal());
-String formatDayTime(DateTime d) => _dayTime.format(d.toLocal());
-String formatTime(DateTime d) => _time.format(d.toLocal());
-String formatDate(DateTime d) => _date.format(d.toLocal());
+final _formats = <String, DateFormat>{};
+
+/// A date format for the language in use: [arabic] is the pattern for Arabic, [english] the one for English.
+/// [localized] false formats without a locale (Western digits in both languages).
+DateFormat dateFormat(String arabic, String english, {bool localized = true}) {
+  final pattern = l10n.isEnglish ? english : arabic;
+  final locale = localized ? l10n.localeName : null;
+  return _formats.putIfAbsent('$locale|$pattern', () => DateFormat(pattern, locale));
+}
+
+String formatDay(DateTime d) => dateFormat('EEEE d MMMM', 'EEEE, MMMM d').format(d.toLocal());
+String formatDayTime(DateTime d) => dateFormat('EEEE d MMMM، h:mm a', 'EEEE, MMMM d, h:mm a').format(d.toLocal());
+String formatTime(DateTime d) => dateFormat('h:mm a', 'h:mm a').format(d.toLocal());
+String formatDate(DateTime d) => dateFormat('yyyy/MM/dd', 'MMM d, y', localized: false).format(d.toLocal());
 
 bool isSameDay(DateTime a, DateTime b) {
   final x = a.toLocal(), y = b.toLocal();

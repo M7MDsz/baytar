@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../l10n/l10n.dart';
+
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
@@ -26,9 +28,9 @@ class ForbiddenScreen extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.lock_outline, size: 56),
             const SizedBox(height: 12),
-            const Text('لا تملك صلاحية لفتح هذه الصفحة.'),
+            Text(l10n.common.forbidden),
             const SizedBox(height: 16),
-            OutlinedButton(onPressed: () => context.go('/'), child: const Text('العودة للرئيسية')),
+            OutlinedButton(onPressed: () => context.go('/'), child: Text(l10n.common.backToHome)),
           ]),
         ),
       );
