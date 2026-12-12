@@ -42,6 +42,9 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
   String? _error;
   bool _connecting = true;
 
+  /// Set once [Room.connect] is called. Before that there is nothing to disconnect.
+  bool _roomStarted = false;
+
   /// US-15: the owner's mode, on both sides. Every consultation starts in video.
   ConsultationMode _mode = ConsultationMode.video;
   bool _switching = false;
@@ -66,13 +69,14 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
   Future<void> _connect() async {
     try {
       final access = await fetchRoomAccess(widget.appointmentId);
+      _roomStarted = true;
       await _room.connect(access.url, access.token);
     } on JoinRefused catch (e) {
       _error = e.message;
     } catch (e) {
       _error = friendlyError(e);
       // A connection that failed half way must not stay in the room behind the error screen.
-      await _room.disconnect();
+      await leaveRoom(started: _roomStarted, disconnect: _room.disconnect);
     } finally {
       if (mounted) setState(() => _connecting = false);
     }
@@ -228,7 +232,7 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
       await widget.onEnd!(context);
       return;
     }
-    await _room.disconnect();
+    await leaveRoom(started: _roomStarted, disconnect: _room.disconnect);
     if (!mounted) return;
     // Opened from a link there is nothing to pop.
     context.leave('/appointments');
@@ -240,7 +244,7 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
     _room.removeListener(_changed);
     // Dispose only once the disconnect has finished. Disposing straight away let LiveKit deliver the other side
     // leaving into a disposed room, which threw in the background after the vet had moved on to the outcome form.
-    _room.disconnect().whenComplete(_room.dispose);
+    leaveRoom(started: _roomStarted, disconnect: _room.disconnect).whenComplete(_room.dispose);
     super.dispose();
   }
 

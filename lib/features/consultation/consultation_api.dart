@@ -26,3 +26,17 @@ Future<RoomAccess> fetchRoomAccess(String appointmentId) async {
     throw JoinRefused(reason ?? 'server_error');
   }
 }
+
+/// Leaves the video room without letting LiveKit's own wait fail in the background after the page is gone.
+///
+/// A room that never started connecting (entry refused, for example too early) has nothing to leave. LiveKit's
+/// `disconnect()` would wait 10 s for a disconnect event that never comes, then throw "Timeout" as an uncaught error.
+/// A started room is left as usual, and a failure while leaving is not shown once the person has left.
+Future<void> leaveRoom({required bool started, required Future<void> Function() disconnect}) async {
+  if (!started) return;
+  try {
+    await disconnect();
+  } catch (_) {
+    // Already leaving: nothing to tell the person.
+  }
+}
