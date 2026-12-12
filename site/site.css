@@ -14,7 +14,7 @@
   --surface: #FFFFFF;
   --line: #E8E3D9;
   --line-strong: #948B79;
-  /* The Sarj demo phone (dg-aqar aqar-projects globals.css). */
+  /* Realistic phone frame: sizes of the rim, bezel, screen and bars. */
   --frame-w: 419px;
   --frame-h: 878px;
   --screen-radius: 56px;

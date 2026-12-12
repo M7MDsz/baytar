@@ -127,7 +127,7 @@
     if (r && framed.matches && !beside.matches) phone.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
-  // The Sarj demo rule: max(0.5, min(2, (100vw - 32px) / 419, (100dvh - 24px) / 878)), so the phone fills the window
+  // Phone scale: max(0.5, min(2, (100vw - 32px) / 419, (100dvh - 24px) / 878)), so the phone fills the window
   // height with 12 px of air above and below, up to twice its size. Beside the text, the text's width comes off first.
   // CSS zoom rather than a transform, so the app is drawn at the phone's real size and stays sharp.
   function fit() {
