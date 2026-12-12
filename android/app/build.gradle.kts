@@ -1,8 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Release signing reads a private key.properties kept outside the repository: its path in BAYTAR_KEY_PROPERTIES, or
+// android/key.properties (git-ignored). Without one, release builds keep the debug key as before.
+val releaseKeyFile = file(System.getenv("BAYTAR_KEY_PROPERTIES") ?: rootProject.file("key.properties").path)
+val releaseKey = Properties().apply { if (releaseKeyFile.exists()) releaseKeyFile.inputStream().use { load(it) } }
 
 android {
     namespace = "sa.edu.ksu.baytar.baytar"
@@ -29,11 +36,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (releaseKeyFile.exists()) {
+            create("release") {
+                storeFile = file(releaseKey.getProperty("storeFile"))
+                storePassword = releaseKey.getProperty("storePassword")
+                keyAlias = releaseKey.getProperty("keyAlias")
+                keyPassword = releaseKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 }
@@ -46,4 +62,10 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Push (firebase_messaging) reads its Firebase settings from google-services.json, which is git-ignored (see README).
+// The plugin is applied only when the file is there, so builds without it still work, with in-app notifications only.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }
