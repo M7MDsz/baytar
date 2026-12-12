@@ -131,10 +131,20 @@
   // height with 12 px of air above and below, up to twice its size. Beside the text, the text's width comes off first.
   // CSS zoom rather than a transform, so the app is drawn at the phone's real size and stays sharp.
   function fit() {
+    var panel = document.querySelector('.panel');
     if (!framed.matches) { phone.style.zoom = ''; return; }
+    var byHeight = (window.innerHeight - 24) / 878;
+    // On tall windows the text grows with the phone (up to 1.35x), but only where the width leaves the phone its size.
+    var textScale = 1;
+    if (beside.matches) {
+      var phoneWidth = 419 * Math.min(2, byHeight);
+      textScale = Math.max(1, Math.min(1.35, byHeight * 0.92, (window.innerWidth - 56 - 64 - phoneWidth) / 470));
+    }
+    // site.css zooms the text and widens its column by --text-scale, so its lines break as at 1x.
+    document.querySelector('.stage').style.setProperty('--text-scale', textScale.toFixed(4));
     var room = window.innerWidth - 32;
-    if (beside.matches) room = window.innerWidth - document.querySelector('.panel').getBoundingClientRect().width - 56 - 64;
-    var scale = Math.max(0.5, Math.min(2, room / 419, (window.innerHeight - 24) / 878));
+    if (beside.matches) room = window.innerWidth - panel.getBoundingClientRect().width - 56 - 64;
+    var scale = Math.max(0.5, Math.min(2, room / 419, byHeight));
     phone.style.zoom = scale.toFixed(4);
   }
 
