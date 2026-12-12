@@ -8,7 +8,8 @@ Future<void> showMediaDialog(BuildContext context, {required bool isVideo, requi
       context: context,
       builder: (context) => Dialog(
         clipBehavior: Clip.antiAlias,
-        child: Stack(children: [
+        // Passthrough keeps the dialog's minimum width for the picture, so a small photo still fills the dialog.
+        child: Stack(fit: StackFit.passthrough, children: [
           Semantics(
             label: isVideo ? l10n.cases.video : l10n.cases.photo,
             image: !isVideo,
