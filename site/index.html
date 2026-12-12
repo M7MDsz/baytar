@@ -69,9 +69,30 @@
       </footer>
     </section>
 
-    <div class="phone-wrap" aria-hidden="false">
+    <!-- The same phone as the Sarj demos: rim, bezel, side keys, an iOS status bar and the home indicator. -->
+    <div class="phone-wrap">
       <div class="phone" data-phone>
-        <iframe title="بيطار" data-frame allow="camera; microphone; autoplay; clipboard-write"></iframe>
+        <span aria-hidden="true" class="phone-key phone-key-action"></span>
+        <span aria-hidden="true" class="phone-key phone-key-up"></span>
+        <span aria-hidden="true" class="phone-key phone-key-down"></span>
+        <span aria-hidden="true" class="phone-key phone-key-side"></span>
+        <div class="phone-rim">
+          <div class="phone-bezel">
+            <div class="screen">
+              <iframe title="بيطار" data-frame allow="camera; microphone; autoplay; clipboard-write"></iframe>
+              <div aria-hidden="true" class="status-bar" dir="ltr">
+                <div class="status-cell"><span class="status-clock">9:41</span></div>
+                <div class="status-cell status-cell-island"><span class="island"></span></div>
+                <div class="status-cell">
+                  <svg class="signal" fill="currentColor" viewBox="0 0 18 12"><rect height="4.4" rx="1.1" width="3.2" x="0" y="7.6"/><rect height="6.6" rx="1.1" width="3.2" x="4.8" y="5.4"/><rect height="9" rx="1.1" width="3.2" x="9.6" y="3"/><rect height="12" rx="1.1" width="3.2" x="14.4" y="0"/></svg>
+                  <svg class="wifi" fill="currentColor" viewBox="0 0 17 12"><path d="M8.5 9.3a1.6 1.6 0 0 1 1.13.47L8.5 11.9 7.37 9.77A1.6 1.6 0 0 1 8.5 9.3Z"/><path d="M4.33 6.66a6 6 0 0 1 8.34 0l-1.42 1.5a3.95 3.95 0 0 0-5.5 0l-1.42-1.5Z"/><path d="M1.2 3.48a10.5 10.5 0 0 1 14.6 0l-1.4 1.5a8.45 8.45 0 0 0-11.8 0L1.2 3.48Z"/></svg>
+                  <span class="battery"><span class="battery-body"><span class="battery-shell"></span><span class="battery-level"></span></span><span class="battery-cap"></span></span>
+                </div>
+              </div>
+              <span aria-hidden="true" class="home-indicator"></span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </main>
