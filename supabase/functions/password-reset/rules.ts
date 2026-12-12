@@ -38,7 +38,7 @@ export function normalCode(value: unknown): string | null {
   return /^\d{6}$/.test(code) ? code : null;
 }
 
-/** The message the owner receives: the shared Arabic recovery email (HTML and plain text). */
+/** The message the owner receives: the shared recovery email, Arabic then English (HTML and plain text). */
 export function resetMessage(code: string): Email {
   return authEmail("recovery", code)!;
 }

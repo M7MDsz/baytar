@@ -58,7 +58,7 @@ function deps(result: RelayResult | Promise<RelayResult>, extra: Partial<HookDep
 
 const SENT: RelayResult = { ok: true, duplicate: false, tries: 1 };
 
-Deno.test("a signed sign-up event sends the Arabic code email to the new account", async () => {
+Deno.test("a signed sign-up event sends the bilingual code email to the new account", async () => {
   const t = deps(SENT);
   const res = await handleSendEmail(signed(event("signup")), t.d);
   assertEquals(res.status, 200);
@@ -66,8 +66,10 @@ Deno.test("a signed sign-up event sends the Arabic code email to the new account
   assertEquals(t.relayed.length, 1);
   const m = t.relayed[0];
   assertEquals(m.to, "new.owner@baytar.invalid");
-  assertEquals(m.subject, "رمز تفعيل حسابك في بيطار");
+  assertEquals(m.subject, "رمز تفعيل حسابك في بيطار · Your Baytar activation code");
   assert(m.text.includes("123456") && m.html.includes("123456"));
+  assert(m.html.includes('dir="rtl" lang="ar"') && m.html.includes('dir="ltr" lang="en"'), "Arabic and English parts");
+  assert(m.text.indexOf("مرحباً بك في بيطار") < m.text.indexOf("Welcome to Baytar"), "Arabic first");
   assertEquals(m.id, "baytar-auth-msg_test_1-0", "the hook's own id, so an Auth retry is not mailed twice");
 });
 
