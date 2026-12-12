@@ -1,4 +1,4 @@
-// Baytar showcase page: language, the "try as" buttons, the phone on desktop and the APK link.
+// Baytar showcase page: language, the "try as" buttons, the phone frame and the APK link.
 (function () {
   'use strict';
 
@@ -61,7 +61,8 @@
 
   var demo = readJson('demo-accounts');
   var config = readJson('site-config') || {};
-  var desktop = window.matchMedia('(min-width: 900px)');
+  var framed = window.matchMedia('(min-width: 501px)'); // 500 px or less: no frame, the app opens full screen
+  var beside = window.matchMedia('(min-width: 900px)'); // the phone beside the text, not under it
   var frame = document.querySelector('[data-frame]');
   var phone = document.querySelector('[data-phone]');
   var lang = pickLanguage();
@@ -100,7 +101,7 @@
     document.querySelectorAll('.role').forEach(function (a) {
       var r = a.getAttribute('data-role');
       a.href = appUrl(r);
-      a.setAttribute('aria-current', String(desktop.matches && r === role));
+      a.setAttribute('aria-current', String(framed.matches && r === role));
       var email = a.querySelector('[data-email]');
       email.textContent = accounts && accounts[r] ? accounts[r] : '';
     });
@@ -121,23 +122,25 @@
 
   function load(r) {
     role = r;
-    if (desktop.matches) frame.src = appUrl(r);
+    if (framed.matches) frame.src = appUrl(r);
     render();
+    if (r && framed.matches && !beside.matches) phone.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
-  // The phone fills the window height, keeping 12 px of air above and below, from half to twice its size.
+  // The Sarj demo rule: max(0.5, min(2, (100vw - 32px) / 419, (100dvh - 24px) / 878)), so the phone fills the window
+  // height with 12 px of air above and below, up to twice its size. Beside the text, the text's width comes off first.
+  // CSS zoom rather than a transform, so the app is drawn at the phone's real size and stays sharp.
   function fit() {
-    if (!desktop.matches) return;
-    var panel = document.querySelector('.panel').getBoundingClientRect().width;
-    var byHeight = (window.innerHeight - 24) / 868;
-    var byWidth = (window.innerWidth - panel - 56 - 64) / 414;
-    var scale = Math.max(0.5, Math.min(2, byHeight, byWidth));
+    if (!framed.matches) { phone.style.zoom = ''; return; }
+    var room = window.innerWidth - 32;
+    if (beside.matches) room = window.innerWidth - document.querySelector('.panel').getBoundingClientRect().width - 56 - 64;
+    var scale = Math.max(0.5, Math.min(2, room / 419, (window.innerHeight - 24) / 878));
     phone.style.zoom = scale.toFixed(4);
   }
 
   document.querySelectorAll('.role').forEach(function (a) {
     a.addEventListener('click', function (e) {
-      if (!desktop.matches) return; // phones: follow the link and open the app full screen
+      if (!framed.matches) return; // phones: follow the link and open the app full screen
       e.preventDefault();
       load(a.getAttribute('data-role'));
     });
@@ -163,14 +166,14 @@
     });
   });
 
-  desktop.addEventListener('change', function () {
-    if (desktop.matches && !frame.getAttribute('src')) frame.src = appUrl(role);
+  framed.addEventListener('change', function () {
+    if (framed.matches && !frame.getAttribute('src')) frame.src = appUrl(role);
     render();
     fit();
   });
   window.addEventListener('resize', fit);
 
   render();
-  if (desktop.matches) frame.src = appUrl(null);
+  if (framed.matches) frame.src = appUrl(null);
   fit();
 })();
