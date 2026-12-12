@@ -29,9 +29,12 @@ Deno.test("codes accept spaces and Arabic digits", () => {
   assertEquals(normalCode(null), null);
 });
 
-Deno.test("the message carries the code and its limits", () => {
+Deno.test("the message carries the code and its limits, as Arabic HTML and plain text", () => {
   const m = resetMessage("654321");
-  assertEquals(m.body.includes("654321"), true);
-  assertEquals(m.body.includes("10 دقائق"), true);
+  assertEquals(m.subject, "رمز إعادة تعيين كلمة المرور في بيطار");
+  assertEquals(m.text.includes("654321"), true);
+  assertEquals(m.text.includes("10 دقائق"), true);
+  assertEquals(m.html.includes("654321"), true);
+  assertEquals(m.html.includes('dir="rtl"'), true);
   assertEquals(MAX_WRONG_CODES, 5);
 });

@@ -43,15 +43,16 @@ content_path = "./supabase/templates/confirmation.html"
 subject = "إعادة تعيين كلمة المرور في بيطار"
 content_path = "./supabase/templates/recovery.html"
 
-# Real email goes through Gmail SMTP (set the password with `supabase secrets` / dashboard, never in git).
-# [auth.email.smtp]
+# Real email: the hosted project has no SMTP server. Its Auth emails (sign-up codes) go through the Send Email hook
+# (functions/send-email), and the reset code through functions/password-reset; both send through the team's email
+# relay (functions/_shared/mail_relay.ts). Function secrets, never in git: EMAIL_RELAY_URL, EMAIL_RELAY_SECRET and
+# SEND_EMAIL_HOOK_SECRET (the same "v1,whsec_..." value as the hook's secret in the Auth settings).
+# Locally, Auth's mail is caught by Inbucket (http://localhost:54324) with the templates above. To try the hook
+# locally instead, set SEND_EMAIL_HOOK_SECRET in supabase/.env and uncomment:
+# [auth.hook.send_email]
 # enabled = true
-# host = "smtp.gmail.com"
-# port = 587
-# user = "baytar.app@gmail.com"
-# pass = "env(SMTP_PASSWORD)"
-# admin_email = "baytar.app@gmail.com"
-# sender_name = "Baytar"
+# uri = "http://host.docker.internal:54321/functions/v1/send-email"
+# secrets = "env(SEND_EMAIL_HOOK_SECRET)"
 
 [functions.sign-in]
 verify_jwt = false
@@ -61,6 +62,10 @@ verify_jwt = false
 
 # US-40: used before signing in (forgot password).
 [functions.password-reset]
+verify_jwt = false
+
+# Auth Send Email hook: Auth signs each call with the hook secret instead of sending a user token.
+[functions.send-email]
 verify_jwt = false
 
 [functions.consultation-token]
