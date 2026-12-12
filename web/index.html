@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <!-- Replaced by the value of `flutter build web --base-href`. -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="بيطار: استشارات بيطرية عن بُعد. Baytar: virtual vet consultations.">
+  <meta name="theme-color" content="#0E2A25">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="بيطار">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <title>بيطار · Baytar</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #F8F6F1; }
+    /* Shown until Flutter draws its first frame, then removed. */
+    #splash { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+    #splash img { width: 72px; height: 72px; }
+    #splash .bar { position: absolute; left: 0; right: 0; top: 0; height: 3px; overflow: hidden; }
+    #splash .bar::after {
+      content: ""; position: absolute; top: 0; height: 100%; width: 30%; background: #15803D;
+      animation: slide 1.2s ease-in-out infinite;
+    }
+    @keyframes slide { from { left: -30%; } to { left: 100%; } }
+    @media (prefers-reduced-motion: reduce) { #splash .bar::after { animation: none; width: 100%; opacity: .35; } }
+  </style>
+</head>
+<body>
+  <div id="splash" aria-hidden="true">
+    <div class="bar"></div>
+    <img src="assets/assets/logo/baytar-mark.png" alt="">
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var s = document.getElementById('splash');
+      if (s) s.remove();
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
