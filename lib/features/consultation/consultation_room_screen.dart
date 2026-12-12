@@ -14,8 +14,34 @@ import 'consultation_api.dart';
 import 'consultation_chat.dart';
 import 'consultation_mode.dart';
 
+/// Result the owner's room pops with when the veterinarian ended the consultation: the appointment page reloads
+/// and opens the outcome.
+const consultationEndedResult = 'ended';
+
+/// The owner's outcome page (US-16).
+String ownerOutcomePath(String appointmentId) => '/outcomes/$appointmentId';
+
+/// Tells the owner that the veterinarian ended the consultation. One button, to the outcome.
+Future<void> showVetEndedDialog(BuildContext context) => showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          icon: const Icon(Icons.task_alt_rounded, color: Palette.juniper, size: 40),
+          title: Text(l10n.consultation.vetEndedTitle, textAlign: TextAlign.center),
+          content: Text(l10n.consultation.vetEndedBody, textAlign: TextAlign.center),
+          actions: [
+            FilledButton(onPressed: () => Navigator.pop(context), child: Text(l10n.consultation.viewOutcome)),
+          ],
+        ),
+      ),
+    );
+
 /// Video room for one appointment. Used by the owner (US-14) and by the veterinarian (US-19),
 /// who passes a [panelBuilder] with the case details and an [onEnd] action.
+/// The owner is told when the veterinarian leaves the call, and when they end the consultation the room closes and
+/// the outcome opens.
 /// US-15: the owner can continue by voice only or by text messages without leaving the room; the veterinarian sees the
 /// owner's current mode and answers in the same messages.
 class ConsultationRoomScreen extends StatefulWidget {
@@ -55,11 +81,60 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
   /// Text messages already seen, for the unread badge on the messages button.
   int _seenText = 0;
 
+  /// Owner only: room events (the vet leaving or coming back) and a slow check of the appointment while alone,
+  /// in case a leave event was missed.
+  EventsListener<RoomEvent>? _events;
+  Timer? _endCheck;
+
+  /// Owner only: the veterinarian left the call without ending it, or ended it.
+  bool _vetLeft = false;
+  bool _ended = false;
+
   @override
   void initState() {
     super.initState();
     _room.addListener(_changed);
+    if (!_isVet) {
+      _events = _room.createListener()
+        ..on<ParticipantDisconnectedEvent>((_) => _onVetLeft())
+        ..on<ParticipantConnectedEvent>((_) {
+          if (mounted) setState(() => _vetLeft = false);
+        });
+    }
     _connect();
+  }
+
+  /// The veterinarian left the room: either they ended the consultation, or they may come back.
+  Future<void> _onVetLeft() async {
+    if (await _checkEnded() || !mounted || _room.remoteParticipants.isNotEmpty) return;
+    setState(() => _vetLeft = true);
+    showSnack(context, l10n.consultation.vetLeft);
+  }
+
+  /// Owner only. When the appointment has ended: leave the room, say so, and go to the outcome.
+  /// Returns whether it has ended.
+  Future<bool> _checkEnded() async {
+    if (_ended) return true;
+    try {
+      final row = await db.from('appointments').select('ended_at').eq('id', widget.appointmentId).maybeSingle();
+      if (row?['ended_at'] == null) return false;
+    } catch (_) {
+      return false;
+    }
+    if (_ended || !mounted) return true;
+    setState(() => _ended = true);
+    _endCheck?.cancel();
+    final started = _roomStarted;
+    _roomStarted = false; // Left here, so dispose() has nothing more to disconnect.
+    await leaveRoom(started: started, disconnect: _room.disconnect);
+    if (!mounted) return true;
+    // Close the mode sheet or any other sheet first, so the message is on top and nothing else is popped later.
+    Navigator.of(context).popUntil((route) => route is! PopupRoute);
+    await showVetEndedDialog(context);
+    if (!mounted) return true;
+    // Back to the appointment page, which reloads and opens the outcome; opened from a link, straight to the outcome.
+    context.leave(ownerOutcomePath(widget.appointmentId), consultationEndedResult);
+    return true;
   }
 
   void _changed() {
@@ -81,6 +156,11 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
       if (mounted) setState(() => _connecting = false);
     }
     if (_error != null) return;
+    if (!_isVet) {
+      _endCheck = Timer.periodic(const Duration(seconds: 15), (_) {
+        if (_room.remoteParticipants.isEmpty) _checkEnded();
+      });
+    }
     // An owner who comes back keeps the mode they chose; a new consultation starts in video.
     await _loadMode();
     _listenToMessages();
@@ -241,6 +321,8 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
   @override
   void dispose() {
     _messageStream?.cancel();
+    _endCheck?.cancel();
+    _events?.dispose();
     _room.removeListener(_changed);
     // Dispose only once the disconnect has finished. Disposing straight away let LiveKit deliver the other side
     // leaving into a disposed room, which threw in the background after the vet had moved on to the outcome form.
@@ -425,7 +507,8 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
 
   /// What the dark stage says when there is no video to show.
   String get _stageCaption {
-    if (_room.remoteParticipants.isEmpty) return l10n.consultation.waitingForOther;
+    if (_ended) return l10n.consultation.vetEndedTitle;
+    if (_room.remoteParticipants.isEmpty) return _vetLeft ? l10n.consultation.vetLeft : l10n.consultation.waitingForOther;
     if (!_isVet) {
       return switch (_mode) {
         ConsultationMode.voice => l10n.consultation.voiceCallWithVet,

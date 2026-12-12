@@ -9,6 +9,7 @@ import '../../core/supabase.dart';
 import '../../core/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../consultation/consultation_feature.dart';
+import '../consultation/consultation_room_screen.dart';
 import '../consultation/join_window.dart';
 import '../follow_ups/follow_up_section.dart';
 import '../no_show/no_show_widgets.dart';
@@ -48,6 +49,15 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e, changeErrors), error: true);
     }
+  }
+
+  /// After the call the page reloads, so a finished consultation no longer shows Join or «قادم». When the
+  /// veterinarian ended it, the outcome opens.
+  Future<void> _join(String appointmentId) async {
+    final result = await context.push<String>(consultationPath(appointmentId));
+    if (!mounted) return;
+    setState(() => _key = UniqueKey());
+    if (result == consultationEndedResult) context.push(ownerOutcomePath(appointmentId));
   }
 
   Future<void> _reschedule() async {
@@ -93,9 +103,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                 FilledButton.icon(
                   onPressed: () {
                     final blocked = joinBlockedReason(a.startsAt, UserRole.owner, joinedAt: a.ownerJoinedAt, endedAt: a.endedAt);
-                    blocked == null
-                        ? context.push(consultationPath(a.id))
-                        : showSnack(context, joinRefusedText[blocked]!);
+                    blocked == null ? _join(a.id) : showSnack(context, joinRefusedText[blocked]!);
                   },
                   icon: const Icon(Icons.video_call),
                   label: Text(l10n.booking.joinConsultation),
@@ -133,7 +141,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
               if (a.hasOutcome) ...[
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
-                  onPressed: () => context.push('/outcomes/${a.id}'),
+                  onPressed: () => context.push(ownerOutcomePath(a.id)),
                   icon: const Icon(Icons.assignment_outlined),
                   label: Text(l10n.booking.viewOutcome),
                 ),
