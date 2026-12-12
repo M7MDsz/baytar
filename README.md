@@ -14,7 +14,7 @@ SWE 444 team project, King Saud University.
 | Backend | Supabase: PostgreSQL 17 with row level security, Auth, Storage, Realtime, Edge Functions (Deno), pg_cron |
 | Video | LiveKit Cloud (token issued by the `consultation-token` function) |
 | Push | Firebase Cloud Messaging (sent by the `push-dispatch` function) |
-| Email | Supabase Auth email with a 6-digit code, sent through Gmail SMTP |
+| Email | Arabic emails with a 6-digit code (sign-up, password reset), sent through the team's email relay (an Apps Script web app in the team's bot Gmail) by the Auth Send Email hook (`send-email`) and the `password-reset` function. Demo accounts (`@example.com`) cannot receive mail: their codes go to the `mail_outbox` table, which the class-demo inbox shows |
 
 ## Run it
 
@@ -34,6 +34,8 @@ To just show the app without building it, use the demo in the handover pack (`ST
 starts empty: the demo accounts do not exist there, so create an account in the app first.
 
 Edge Function secrets (never commit them): `supabase secrets set LIVEKIT_URL=... LIVEKIT_API_KEY=... LIVEKIT_API_SECRET=... PUSH_WEBHOOK_SECRET=... FIREBASE_SERVICE_ACCOUNT='{...}'`.
+Email: `EMAIL_RELAY_URL=... EMAIL_RELAY_SECRET=... SEND_EMAIL_HOOK_SECRET='v1,whsec_...'`, and in the Auth settings the
+Send Email hook pointing at `<project URL>/functions/v1/send-email` with the same hook secret (see `supabase/config.toml`).
 Push also needs `android/app/google-services.json` from the Firebase console, and two rows in `app_config`:
 `push_url` (the push-dispatch function URL) and `push_secret` (same value as `PUSH_WEBHOOK_SECRET`).
 
@@ -45,7 +47,7 @@ Administrators are not created from the app. Promote an account in SQL:
 ```
 flutter analyze
 flutter test
-deno test supabase/functions/summarize-case/ supabase/functions/transcribe-voice/
+deno test supabase/functions/
 ```
 
 GitHub Actions runs all three on every push and pull request, with Flutter pinned to 3.47.8.

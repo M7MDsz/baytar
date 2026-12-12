@@ -2,11 +2,15 @@
 //   {action: "request", email}                  -> a 6-digit code for that email
 //   {action: "confirm", email, code, password}  -> the new password, and every session of the account signed out
 // The code is Supabase's own recovery code (generateLink), so it lasts 10 minutes (otp_expiry) and works once.
-// The answer to "request" is the same whether or not the email has an account, so it reveals nothing.
-// Delivery: until the Baytar Gmail is set up as the mail server, the message goes to public.mail_outbox, which the
-// local demo inbox shows (see the US-40 migration).
+// The answer to "request" is the same whether or not the email has an account, so it reveals nothing; the email is
+// sent after the answer (in the background), so the time taken reveals nothing either.
+// Delivery (_shared/mail_relay.ts): a real email through the team's email relay. Demo accounts (@example.com) cannot
+// receive mail, so their message goes to public.mail_outbox, which the class-demo inbox shows; a message the relay
+// could not send is kept there too.
 
-import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { deliver, relayFromEnv } from "../_shared/mail_relay.ts";
+import { outboxWriter } from "../_shared/outbox.ts";
 import { MAX_WRONG_CODES, normalCode, normalEmail, passwordProblem, resetMessage, waitSeconds } from "./rules.ts";
 
 const cors = {
@@ -18,10 +22,10 @@ function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 }
 
-async function deliver(admin: SupabaseClient, email: string, code: string) {
-  const { subject, body } = resetMessage(code);
-  await admin.from("mail_outbox").delete().lt("created_at", new Date(Date.now() - 86_400_000).toISOString());
-  await admin.from("mail_outbox").insert({ to_email: email, subject, body });
+/** Lets work finish after the answer is sent (Supabase Edge Runtime); elsewhere the promise just runs. */
+function inBackground(work: Promise<unknown>) {
+  const runtime = (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime;
+  runtime?.waitUntil(work);
 }
 
 Deno.serve(async (req) => {
@@ -42,7 +46,12 @@ Deno.serve(async (req) => {
     await admin.from("password_reset_requests").upsert({ email, requested_at: now.toISOString(), wrong_codes: 0 });
     const { data, error } = await admin.auth.admin.generateLink({ type: "recovery", email });
     const code = data?.properties?.email_otp;
-    if (!error && code) await deliver(admin, email, code);
+    if (!error && code) {
+      const mail = { id: `baytar-reset-${crypto.randomUUID()}`, to: email, ...resetMessage(code) };
+      inBackground(deliver(mail, { relay: relayFromEnv(), outbox: outboxWriter(admin) }).catch((e) =>
+        console.error(`mail ${mail.id}: ${e instanceof Error ? e.message : "failed"}`)
+      ));
+    }
     return json({ ok: true });
   }
 

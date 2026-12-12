@@ -1,4 +1,5 @@
 // US-40 rules, kept apart from the request handling so they can be tested on their own (rules_test.ts).
+import { authEmail, type Email } from "../_shared/email_templates.ts";
 
 /** One code request per email per minute. */
 export const RESEND_SECONDS = 60;
@@ -37,13 +38,7 @@ export function normalCode(value: unknown): string | null {
   return /^\d{6}$/.test(code) ? code : null;
 }
 
-/** The message the owner receives. */
-export function resetMessage(code: string): { subject: string; body: string } {
-  return {
-    subject: "رمز إعادة تعيين كلمة المرور في بيطار",
-    body:
-      `رمز إعادة تعيين كلمة المرور: ${code}\n` +
-      "الرمز صالح لمدة 10 دقائق ولمرة واحدة فقط.\n" +
-      "إذا لم تطلب إعادة التعيين فتجاهل هذه الرسالة، ولن تتغير كلمة المرور.",
-  };
+/** The message the owner receives: the shared Arabic recovery email (HTML and plain text). */
+export function resetMessage(code: string): Email {
+  return authEmail("recovery", code)!;
 }
