@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import '../booking/owner_appointment.dart';
 
 /// US-12, US-13: an appointment can be rescheduled or cancelled only while it starts more than [cutoff] from now,
@@ -11,8 +12,8 @@ bool isBeyondChangeCutoff(DateTime startsAt, Duration cutoff, {DateTime? now}) =
 bool canChangeAppointment(OwnerAppointment a, {DateTime? now}) =>
     a.status == 'booked' && isBeyondChangeCutoff(a.startsAt, a.changeCutoff, now: now);
 
-const changeErrors = {
-  'too_late_to_change': 'لا يمكن تغيير الموعد أو إلغاؤه قبل بدايته بأقل من 12 ساعة.',
-  'slot_unavailable': 'لم يعد هذا الموعد متاحاً. اختر موعداً آخر.',
-  'not_booked': 'هذا الموعد لم يعد محجوزاً.',
-};
+Map<String, String> get changeErrors => {
+      'too_late_to_change': l10n.reschedule.tooLateToChange,
+      'slot_unavailable': l10n.reschedule.slotUnavailable,
+      'not_booked': l10n.reschedule.notBooked,
+    };

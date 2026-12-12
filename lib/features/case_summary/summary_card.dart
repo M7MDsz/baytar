@@ -2,37 +2,38 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'model/case_summary.dart';
 
 /// The one-value rows of a summary, in reading order. Fields the owner's description does not mention are left out.
 List<(String, SummaryItem)> summaryFields(SummaryContent c) => [
-      if (c.chiefComplaint != null) ('الشكوى الرئيسية', c.chiefComplaint!),
-      if (c.duration != null) ('المدة', c.duration!),
-      if (c.onset != null) ('البداية', c.onset!),
-      if (c.affectedArea != null) ('المنطقة المصابة', c.affectedArea!),
+      if (c.chiefComplaint != null) (l10n.summary.chiefComplaint, c.chiefComplaint!),
+      if (c.duration != null) (l10n.summary.duration, c.duration!),
+      if (c.onset != null) (l10n.summary.onset, c.onset!),
+      if (c.affectedArea != null) (l10n.summary.affectedArea, c.affectedArea!),
     ];
 
 /// What the card says instead of a summary; null when there is a summary to show.
 String? summaryStateMessage(SummaryStatus status, SummaryContent? content) {
   if (status.hasContent) {
-    return content == null || content.isEmpty ? 'تعذّر عرض محتوى الملخص. اعتمد على وصف المالك الأصلي.' : null;
+    return content == null || content.isEmpty ? l10n.summary.contentUnreadable : null;
   }
   return switch (status) {
-    SummaryStatus.pending => 'جارٍ إعداد الملخص…',
-    SummaryStatus.notGenerated => 'تعذّر إنشاء ملخص: الوصف لا يذكر أعراضاً',
-    SummaryStatus.failed => 'تعذّر إنشاء الملخص هذه المرة. اعتمد على وصف المالك الأصلي.',
-    SummaryStatus.disregarded => 'تم تجاهل هذا الملخص فلا يُعرض. اعتمد على وصف المالك الأصلي.',
-    _ => 'لا يوجد ملخص بالذكاء الاصطناعي لهذه الحالة. اعتمد على وصف المالك الأصلي.',
+    SummaryStatus.pending => l10n.summary.generating,
+    SummaryStatus.notGenerated => l10n.summary.notGenerated,
+    SummaryStatus.failed => l10n.summary.failed,
+    SummaryStatus.disregarded => l10n.summary.disregardedHidden,
+    _ => l10n.summary.noSummary,
   };
 }
 
 /// The review pill: waiting, edited (US-26), accepted or disregarded. A disregarded summary is never shown as
 /// accepted.
 (String, Tone, IconData)? summaryReviewPill(SummaryStatus status) => switch (status) {
-      SummaryStatus.generated => ('بانتظار مراجعتك', Tone.accent, Icons.schedule_rounded),
-      SummaryStatus.edited => ('عدّله الطبيب · بانتظار القرار', Tone.brand, Icons.edit_rounded),
-      SummaryStatus.accepted => ('مقبول', Tone.success, Icons.check_circle_rounded),
-      SummaryStatus.disregarded => ('تم تجاهله', Tone.neutral, Icons.visibility_off_outlined),
+      SummaryStatus.generated => (l10n.summary.awaitingYourReview, Tone.accent, Icons.schedule_rounded),
+      SummaryStatus.edited => (l10n.summary.editedAwaitingDecision, Tone.brand, Icons.edit_rounded),
+      SummaryStatus.accepted => (l10n.summary.accepted, Tone.success, Icons.check_circle_rounded),
+      SummaryStatus.disregarded => (l10n.summary.disregarded, Tone.neutral, Icons.visibility_off_outlined),
       _ => null,
     };
 
@@ -58,7 +59,7 @@ class SummaryCard extends StatelessWidget {
       if (c.symptoms.isNotEmpty) {
         rows.add(Padding(
           padding: const EdgeInsets.only(top: 12, bottom: 6),
-          child: Text('الأعراض', style: text.bodyMedium!.copyWith(color: Palette.muted)),
+          child: Text(l10n.summary.symptoms, style: text.bodyMedium!.copyWith(color: Palette.muted)),
         ));
         rows.addAll(c.symptoms.map((s) => _SymptomRow(item: s)));
       }
@@ -72,15 +73,15 @@ class SummaryCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('ملخص بالذكاء الاصطناعي · استرشادي', style: text.titleMedium!.copyWith(fontWeight: FontWeight.w700)),
+              Text(l10n.summary.cardTitle, style: text.titleMedium!.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 2),
-              Text('مرتّب من كلام المالك فقط', style: text.bodySmall),
+              Text(l10n.summary.cardSubtitle, style: text.bodySmall),
             ]),
           ),
         ]),
         const SizedBox(height: 12),
         Wrap(spacing: 6, runSpacing: 6, children: [
-          const StatusPill('ليس تشخيصاً', icon: Icons.info_outline_rounded),
+          StatusPill(l10n.summary.notADiagnosis, icon: Icons.info_outline_rounded),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 320),
             switchInCurve: Curves.easeOutBack,
@@ -119,7 +120,14 @@ class _FieldRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Palette.line))),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(width: 108, child: Text(label, style: text.bodyMedium!.copyWith(color: Palette.muted))),
+        // English labels run longer, so their column is wider and keeps a gap before the value.
+        SizedBox(
+          width: l10n.isEnglish ? 132 : 108,
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(end: l10n.isEnglish ? 12 : 0),
+            child: Text(label, style: text.bodyMedium!.copyWith(color: Palette.muted)),
+          ),
+        ),
         Expanded(child: _ValueWithQuote(item: item)),
       ]),
     );
@@ -160,7 +168,7 @@ class _ValueWithQuote extends StatelessWidget {
       Text(item.value, style: text.bodyMedium!.copyWith(color: Palette.ink, fontWeight: FontWeight.w600)),
       if (item.quote != null) ...[
         const SizedBox(height: 2),
-        Text('«${item.quote}»', style: text.bodySmall),
+        Text(l10n.summary.quoted(item.quote!), style: text.bodySmall),
       ],
     ]);
   }

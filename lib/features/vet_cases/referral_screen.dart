@@ -4,6 +4,7 @@ import '../../core/errors.dart';
 import '../../core/navigation.dart';
 import '../../core/supabase.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 
 /// US-21: refer the case for in-person care with a reason and instructions for the owner.
 class ReferralScreen extends StatefulWidget {
@@ -31,7 +32,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
         'p_instructions': _instructions.text,
       });
       if (!mounted) return;
-      showSnack(context, 'تم حفظ الإحالة وإشعار المالك');
+      showSnack(context, l10n.vetCases.referralSaved);
       context.leave('/vet/schedule', true);
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e), error: true);
@@ -49,7 +50,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('إحالة لزيارة عيادة')),
+        appBar: AppBar(title: Text(l10n.vetCases.referralTitle)),
         body: Form(
           key: _form,
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
@@ -65,21 +66,21 @@ class _ReferralScreenState extends State<ReferralScreen> {
                   controller: _reason,
                   minLines: 2,
                   maxLines: 5,
-                  decoration: InputDecoration(labelText: requiredLabel('سبب الإحالة')),
-                  validator: (v) => (v ?? '').trim().isEmpty ? 'أدخل سبب الإحالة' : null,
+                  decoration: InputDecoration(labelText: requiredLabel(l10n.vetCases.referralReason)),
+                  validator: (v) => (v ?? '').trim().isEmpty ? l10n.vetCases.enterReferralReason : null,
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _instructions,
                   minLines: 3,
                   maxLines: 8,
-                  decoration: InputDecoration(labelText: requiredLabel('تعليمات للمالك')),
-                  validator: (v) => (v ?? '').trim().isEmpty ? 'أدخل التعليمات' : null,
+                  decoration: InputDecoration(labelText: requiredLabel(l10n.vetCases.ownerInstructions)),
+                  validator: (v) => (v ?? '').trim().isEmpty ? l10n.vetCases.enterInstructions : null,
                 ),
               ]),
             ),
             const SizedBox(height: 20),
-            BusyButton(busy: _busy, onPressed: _save, label: 'حفظ الإحالة'),
+            BusyButton(busy: _busy, onPressed: _save, label: l10n.vetCases.saveReferral),
           ]),
         ),
       );

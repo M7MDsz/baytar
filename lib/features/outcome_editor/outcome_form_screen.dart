@@ -4,14 +4,15 @@ import 'package:go_router/go_router.dart';
 import '../../core/errors.dart';
 import '../../core/supabase.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 
-const _outcomeErrors = {
-  'not_responsible_vet': 'فقط الطبيب المسؤول عن الموعد يمكنه اعتماد النتيجة.',
-  'consultation_not_started': 'لم تبدأ هذه الاستشارة بعد.',
-  'consultation_not_ended': 'اعتمد النتيجة بعد إنهاء الاستشارة. يمكنك حفظها كمسودة الآن.',
-  'findings_and_guidance_required': 'أدخل التشخيص والتوجيهات قبل الاعتماد.',
-  'already_approved': 'تم اعتماد هذه النتيجة مسبقاً ولا يمكن تعديلها.',
-};
+Map<String, String> get _outcomeErrors => {
+      'not_responsible_vet': l10n.outcomes.errorNotResponsibleVet,
+      'consultation_not_started': l10n.outcomes.errorNotStarted,
+      'consultation_not_ended': l10n.outcomes.errorNotEnded,
+      'findings_and_guidance_required': l10n.outcomes.errorFindingsAndGuidance,
+      'already_approved': l10n.outcomes.errorAlreadyApproved,
+    };
 
 /// US-20: the veterinarian writes findings and guidance, saves a draft, then approves the final outcome.
 class OutcomeFormScreen extends StatefulWidget {
@@ -72,9 +73,9 @@ class _OutcomeFormScreenState extends State<OutcomeFormScreen> {
     if (approve) {
       final ok = await confirmDialog(
         context,
-        title: 'اعتماد النتيجة',
-        message: 'بعد الاعتماد تظهر النتيجة للمالك ولا يمكن تعديلها.',
-        confirmLabel: 'اعتماد',
+        title: l10n.outcomes.approveOutcome,
+        message: l10n.outcomes.approveMessage,
+        confirmLabel: l10n.outcomes.approve,
       );
       if (!ok) return;
     }
@@ -88,7 +89,7 @@ class _OutcomeFormScreenState extends State<OutcomeFormScreen> {
         'p_approve': approve,
       });
       if (!mounted) return;
-      showSnack(context, approve ? 'تم اعتماد نتيجة الاستشارة' : 'تم حفظ المسودة');
+      showSnack(context, approve ? l10n.outcomes.approved : l10n.outcomes.draftSaved);
       if (approve) context.go('/vet/appointments');
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e, _outcomeErrors), error: true);
@@ -97,7 +98,8 @@ class _OutcomeFormScreenState extends State<OutcomeFormScreen> {
     }
   }
 
-  String? _requiredOnFinal(String? v, String field) => _final && (v ?? '').trim().isEmpty ? 'أدخل $field' : null;
+  String? _requiredOnFinal(String? v, String field) =>
+      _final && (v ?? '').trim().isEmpty ? l10n.common.enterField(field) : null;
 
   @override
   void dispose() {
@@ -112,23 +114,23 @@ class _OutcomeFormScreenState extends State<OutcomeFormScreen> {
     if (_loading) return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
     if (_loadError != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('توثيق نتيجة الاستشارة')),
+        appBar: AppBar(title: Text(l10n.outcomes.formTitle)),
         body: EmptyState(
           icon: Icons.cloud_off_rounded,
           message: friendlyError(_loadError!),
-          action: OutlinedButton(onPressed: _retry, child: const Text('إعادة المحاولة')),
+          action: OutlinedButton(onPressed: _retry, child: Text(l10n.common.retry)),
         ),
       );
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('توثيق نتيجة الاستشارة')),
+      appBar: AppBar(title: Text(l10n.outcomes.formTitle)),
       body: Form(
         key: _form,
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
           if (_approved)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 8),
-              child: NoticeBanner('تم اعتماد هذه النتيجة.', icon: Icons.lock_outline_rounded, tone: Tone.success),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: NoticeBanner(l10n.outcomes.approvedNotice, icon: Icons.lock_outline_rounded, tone: Tone.success),
             ),
           AppCard(
             padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
@@ -138,8 +140,8 @@ class _OutcomeFormScreenState extends State<OutcomeFormScreen> {
                 readOnly: _approved,
                 minLines: 4,
                 maxLines: 12,
-                decoration: InputDecoration(labelText: requiredLabel('التشخيص والملاحظات السريرية')),
-                validator: (v) => _requiredOnFinal(v, 'التشخيص'),
+                decoration: InputDecoration(labelText: requiredLabel(l10n.outcomes.findingsField)),
+                validator: (v) => _requiredOnFinal(v, l10n.outcomes.findingsShort),
               ),
               const SizedBox(height: 14),
               TextFormField(
@@ -147,8 +149,8 @@ class _OutcomeFormScreenState extends State<OutcomeFormScreen> {
                 readOnly: _approved,
                 minLines: 3,
                 maxLines: 10,
-                decoration: InputDecoration(labelText: requiredLabel('التوجيهات للمالك')),
-                validator: (v) => _requiredOnFinal(v, 'التوجيهات'),
+                decoration: InputDecoration(labelText: requiredLabel(l10n.outcomes.guidanceField)),
+                validator: (v) => _requiredOnFinal(v, l10n.outcomes.guidanceShort),
               ),
               const SizedBox(height: 14),
               TextFormField(
@@ -156,18 +158,23 @@ class _OutcomeFormScreenState extends State<OutcomeFormScreen> {
                 readOnly: _approved,
                 minLines: 2,
                 maxLines: 6,
-                decoration: const InputDecoration(labelText: 'ملاحظات إضافية للمالك'),
+                decoration: InputDecoration(labelText: l10n.outcomes.extraNotesField),
               ),
             ]),
           ),
           const SizedBox(height: 20),
           if (!_approved) ...[
-            BusyButton(busy: _busy, onPressed: () => _save(approve: true), label: 'اعتماد النتيجة', icon: Icons.verified_rounded),
+            BusyButton(
+              busy: _busy,
+              onPressed: () => _save(approve: true),
+              label: l10n.outcomes.approveOutcome,
+              icon: Icons.verified_rounded,
+            ),
             const SizedBox(height: 8),
             FilledButton.tonal(
               style: tonalButton,
               onPressed: _busy ? null : () => _save(approve: false),
-              child: const Text('حفظ كمسودة'),
+              child: Text(l10n.outcomes.saveDraft),
             ),
           ],
         ]),

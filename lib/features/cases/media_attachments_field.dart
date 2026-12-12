@@ -8,6 +8,7 @@ import 'package:video_player/video_player.dart';
 import '../../app/theme.dart';
 import '../../core/storage.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'case_record.dart';
 import 'cases_repository.dart';
 import 'media_rules.dart';
@@ -62,23 +63,34 @@ class MediaAttachmentsField extends StatelessWidget {
             for (final m in items)
               InputChip(
                 avatar: Icon(m.isVideo ? Icons.movie_outlined : Icons.image_outlined),
-                label: Text('${m.isVideo ? 'فيديو' : 'صورة'} · ${(m.sizeBytes / 1048576).toStringAsFixed(1)} م.ب'),
+                label: Text(l10n.cases.mediaChip(
+                  m.isVideo ? l10n.cases.video : l10n.cases.photo,
+                  (m.sizeBytes / 1048576).toStringAsFixed(1),
+                )),
                 onPressed: () => _preview(context, m),
                 onDeleted: () => onChanged([...items]..remove(m)),
-                deleteButtonTooltipMessage: 'إزالة',
+                deleteButtonTooltipMessage: l10n.cases.remove,
               ),
           ]),
           const SizedBox(height: 12),
         ],
         Row(children: [
-          Expanded(child: _AddTile(icon: Icons.add_photo_alternate_outlined, label: 'صورة', onTap: () => _add(context, video: false))),
+          Expanded(
+            child: _AddTile(
+              icon: Icons.add_photo_alternate_outlined,
+              label: l10n.cases.photo,
+              onTap: () => _add(context, video: false),
+            ),
+          ),
           const SizedBox(width: 10),
-          Expanded(child: _AddTile(icon: Icons.video_call_outlined, label: 'فيديو', onTap: () => _add(context, video: true))),
+          Expanded(
+            child: _AddTile(icon: Icons.video_call_outlined, label: l10n.cases.video, onTap: () => _add(context, video: true)),
+          ),
         ]),
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text(
-            'اختياري · JPG أو PNG أو MP4 حتى 3 دقائق · 30 ميجابايت كحد أقصى',
+            l10n.cases.mediaRules,
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),

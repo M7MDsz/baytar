@@ -5,6 +5,7 @@ import '../../core/formatting.dart';
 import '../../core/navigation.dart';
 import '../../core/supabase.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../booking/booking_repository.dart';
 import '../booking/owner_appointment.dart';
 import '../booking/slot_picker.dart';
@@ -31,11 +32,11 @@ class _RescheduleScreenState extends State<RescheduleScreen> {
     try {
       await db.rpc('reschedule_appointment', params: {'p_appointment': a.id, 'p_new_slot': _slot!.id});
       if (!mounted) return;
-      showSnack(context, 'تم تغيير الموعد إلى ${formatDayTime(_slot!.startsAt)}');
+      showSnack(context, l10n.reschedule.rescheduledTo(formatDayTime(_slot!.startsAt)));
       context.leave('/appointments', true);
     } catch (e) {
       if (!mounted) return;
-      showSnack(context, '${friendlyError(e, changeErrors)}\nموعدك الأصلي لم يتغير.', error: true);
+      showSnack(context, l10n.reschedule.originalUnchanged(friendlyError(e, changeErrors)), error: true);
       setState(() {
         _slot = null;
         _pickerKey = UniqueKey();
@@ -47,7 +48,7 @@ class _RescheduleScreenState extends State<RescheduleScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('تغيير الموعد')),
+        appBar: AppBar(title: Text(l10n.reschedule.title)),
         body: AsyncView<OwnerAppointment>(
           load: () => BookingRepository().byId(widget.appointmentId),
           builder: (context, a, _) => Column(children: [
@@ -55,11 +56,11 @@ class _RescheduleScreenState extends State<RescheduleScreen> {
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
                 ListCard(
                   leading: DoctorAvatar(a.vetGender, radius: 26),
-                  title: 'الموعد الحالي',
+                  title: l10n.reschedule.currentAppointment,
                   subtitle: '${formatDayTime(a.startsAt)} · ${a.vetName}',
                 ),
                 SectionCard(
-                  title: 'المواعيد المتاحة',
+                  title: l10n.reschedule.availableTimes,
                   icon: Icons.schedule,
                   child: SlotPicker(
                     key: _pickerKey,
@@ -73,7 +74,7 @@ class _RescheduleScreenState extends State<RescheduleScreen> {
               ]),
             ),
             BottomActionBar(children: [
-              BusyButton(busy: _busy, onPressed: _slot == null ? null : () => _confirm(a), label: 'تأكيد الموعد الجديد'),
+              BusyButton(busy: _busy, onPressed: _slot == null ? null : () => _confirm(a), label: l10n.reschedule.confirmNewTime),
             ]),
           ]),
         ),

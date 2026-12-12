@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import '../../core/storage.dart';
+import '../../l10n/l10n.dart';
 import 'voice_note.dart';
 
 /// Play/pause control for a recorded or saved voice description.
@@ -65,7 +66,7 @@ class _VoicePlayerState extends State<VoicePlayer> {
       decoration: BoxDecoration(color: Palette.juniperSoft, borderRadius: BorderRadius.circular(999)),
       child: Row(children: [
         IconButton.filled(
-          tooltip: playing ? 'إيقاف مؤقت' : 'تشغيل',
+          tooltip: playing ? l10n.voice.pause : l10n.voice.play,
           style: IconButton.styleFrom(backgroundColor: Palette.juniper, foregroundColor: Colors.white),
           onPressed: _toggle,
           icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded),

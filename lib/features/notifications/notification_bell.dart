@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/theme.dart';
 import '../../core/supabase.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 
 /// Bell for the header of the tab screens, with a live count of unread notifications.
 /// Opens the notifications list (US-35) as a pushed page.
@@ -32,7 +33,7 @@ class _NotificationBellState extends State<NotificationBell> {
             padding: const EdgeInsetsDirectional.only(start: 4, end: 8),
             child: Stack(clipBehavior: Clip.none, children: [
               IconButton(
-                tooltip: 'الإشعارات',
+                tooltip: l10n.notifications.pageTitle,
                 onPressed: () => context.push('/notifications'),
                 style: IconButton.styleFrom(
                   backgroundColor: Palette.surface,
@@ -55,13 +56,14 @@ class _NotificationBellState extends State<NotificationBell> {
       );
 }
 
-/// Rose pill with a white ring and Arabic-Indic digits ("٩+" above nine). Pops in when the count changes.
+/// Rose pill with a white ring and the language's digits ("٩+" above nine, "9+" in English). Pops in when the count
+/// changes.
 class _CountBadge extends StatelessWidget {
   const _CountBadge(this.count);
 
   final int count;
 
-  String get _label => count > 9 ? '${arabicDigits(9)}+' : arabicDigits(count);
+  String get _label => count > 9 ? '${localDigits(9)}+' : localDigits(count);
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(

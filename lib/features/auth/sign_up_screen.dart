@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'auth_repository.dart';
 import 'auth_validators.dart';
 import 'terms_field.dart';
@@ -57,7 +58,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget build(BuildContext context) {
     const gap = SizedBox(height: 14);
     return Scaffold(
-      appBar: AppBar(title: const Text('إنشاء حساب')),
+      appBar: AppBar(title: Text(l10n.auth.createAccountTitle)),
       body: Form(
         key: _form,
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
@@ -66,7 +67,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               TextFormField(
                 controller: _name,
-                decoration: InputDecoration(labelText: requiredLabel('الاسم الكامل')),
+                decoration: InputDecoration(labelText: requiredLabel(l10n.auth.fullName)),
                 validator: validateFullName,
               ),
               gap,
@@ -74,7 +75,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
                 textDirection: TextDirection.ltr,
-                decoration: InputDecoration(labelText: requiredLabel('البريد الإلكتروني')),
+                decoration: InputDecoration(labelText: requiredLabel(l10n.auth.email)),
                 validator: validateEmail,
               ),
               gap,
@@ -83,7 +84,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 keyboardType: TextInputType.phone,
                 textDirection: TextDirection.ltr,
                 maxLength: 10,
-                decoration: InputDecoration(labelText: requiredLabel('رقم الجوال'), hintText: '05XXXXXXXX'),
+                decoration: InputDecoration(labelText: requiredLabel(l10n.auth.mobileNumber), hintText: '05XXXXXXXX'),
                 validator: validateMobile,
               ),
               gap,
@@ -92,8 +93,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 obscureText: true,
                 textDirection: TextDirection.ltr,
                 decoration: InputDecoration(
-                  labelText: requiredLabel('كلمة المرور'),
-                  helperText: '8 أحرف على الأقل، حروف وأرقام',
+                  labelText: requiredLabel(l10n.auth.password),
+                  helperText: l10n.auth.passwordHelper,
                 ),
                 validator: validateNewPassword,
               ),
@@ -102,7 +103,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             ]),
           ),
           const SizedBox(height: 20),
-          BusyButton(busy: _busy, onPressed: _submit, label: 'إنشاء الحساب'),
+          BusyButton(busy: _busy, onPressed: _submit, label: l10n.auth.createAccount),
         ]),
       ),
     );

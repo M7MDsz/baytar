@@ -8,6 +8,7 @@ import '../../core/formatting.dart';
 import '../../core/session.dart';
 import '../../core/supabase.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../consultation/join_window.dart';
 import '../notifications/notification_bell.dart';
 import 'vet_appointment.dart';
@@ -48,15 +49,15 @@ class _VetAppointmentsScreenState extends State<VetAppointmentsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('مواعيدي القادمة'), actions: const [NotificationBell()]),
+        appBar: AppBar(title: Text(l10n.vetAppointments.title), actions: const [NotificationBell()]),
         body: AsyncView<List<VetAppointment>>(
           key: _key,
           load: loadVetAppointments,
           builder: (context, items, _) {
             if (items.isEmpty) {
-              return ListView(children: const [
-                SizedBox(height: 120),
-                EmptyState(icon: Icons.event_available, message: 'لا توجد مواعيد قادمة'),
+              return ListView(children: [
+                const SizedBox(height: 120),
+                EmptyState(icon: Icons.event_available, message: l10n.vetAppointments.noUpcoming),
               ]);
             }
             final now = DateTime.now();
@@ -64,11 +65,11 @@ class _VetAppointmentsScreenState extends State<VetAppointmentsScreen> {
             final later = items.where((a) => !isSameDay(a.startsAt, now)).toList();
             return ListView(padding: pagePadding(context, top: 0), children: [
               if (today.isNotEmpty) ...[
-                const SectionTitle('اليوم'),
+                SectionTitle(l10n.vetAppointments.today),
                 for (final a in today) _AppointmentTile(a, showDay: false),
               ],
               if (later.isNotEmpty) ...[
-                const SectionTitle('القادمة'),
+                SectionTitle(l10n.vetAppointments.later),
                 for (final a in later) _AppointmentTile(a, showDay: true),
               ],
             ]);
@@ -92,12 +93,12 @@ class _AppointmentTile extends StatelessWidget {
       borderColor: canJoin ? Palette.accent.withValues(alpha: 0.5) : Palette.line,
       leading: SpeciesAvatar(a.species, radius: 26),
       title: '${a.animalName} · ${a.speciesLabel}',
-      subtitle: '${showDay ? formatDayTime(a.startsAt) : formatTime(a.startsAt)}\nالمالك: ${a.ownerFirstName}',
+      subtitle: '${showDay ? formatDayTime(a.startsAt) : formatTime(a.startsAt)}\n${l10n.vetAppointments.owner(a.ownerFirstName)}',
       trailing: canJoin
           ? FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 16)),
               onPressed: () => context.push(vetConsultationPath(a.id)),
-              child: const Text('انضمام'),
+              child: Text(l10n.vetAppointments.join),
             )
           : null,
     );

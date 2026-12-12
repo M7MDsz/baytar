@@ -1,11 +1,12 @@
 import '../../core/supabase.dart';
+import '../../l10n/l10n.dart';
 import 'consultation_history.dart';
 
 /// The codes `animal_history` and `consultation_record` raise, in the app's words.
-const historyErrors = {
-  'animal_not_found': 'لم نجد هذا الحيوان في حسابك.',
-  'record_not_found': 'لم نجد هذه الاستشارة في سجلك.',
-};
+Map<String, String> get historyErrors => {
+      'animal_not_found': l10n.history.animalNotFound,
+      'record_not_found': l10n.history.recordNotFound,
+    };
 
 /// US-22, US-23: the owner's read-only consultation history.
 class HistoryRepository {

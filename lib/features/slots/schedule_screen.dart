@@ -8,17 +8,18 @@ import '../../core/formatting.dart';
 import '../../core/session.dart';
 import '../../core/supabase.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../consultation/join_window.dart';
 import '../notifications/notification_bell.dart';
 import '../vet_appointments/vet_appointment.dart';
 import '../vet_appointments/vet_appointments_screen.dart';
 
-const _slotErrors = {
-  'vet_not_verified': 'لا يمكنك نشر مواعيد قبل التحقق من ترخيصك.',
-  'slot_in_past': 'لا يمكن إضافة موعد في وقت مضى.',
-  'slot_overlaps': 'يتداخل هذا الموعد مع موعد آخر لك.',
-  'slot_booked': 'لا يمكن حذف موعد محجوز.',
-};
+Map<String, String> get _slotErrors => {
+      'vet_not_verified': l10n.slots.errorNotVerified,
+      'slot_in_past': l10n.slots.errorInPast,
+      'slot_overlaps': l10n.slots.errorOverlaps,
+      'slot_booked': l10n.slots.errorBooked,
+    };
 
 class _Slot {
   _Slot(Map<String, dynamic> m)
@@ -46,47 +47,29 @@ class _Agenda {
 
 DateTime _dayOf(DateTime t) => DateTime(t.year, t.month, t.day);
 
-final _weekday = DateFormat('EEEE', 'ar');
-final _dayNumber = DateFormat('d', 'ar');
+// The weekday is short in English («Wed») so it fits the 66 px day chip like the Arabic name does.
+DateFormat get _weekday => dateFormat('EEEE', 'EEE');
+DateFormat get _dayNumber => dateFormat('d', 'd');
 
 /// «موعد واحد»، «موعدان»، «٣ مواعيد»، «١١ موعداً».
-String _slotsLabel(int n) => switch (n) {
-      1 => 'موعد واحد',
-      2 => 'موعدان',
-      _ when n <= 10 => '${arabicDigits(n)} مواعيد',
-      _ => '${arabicDigits(n)} موعداً',
-    };
+String _slotsLabel(int n) => l10n.slots.slotCount(n, localDigits(n));
 
 /// «الآن» inside the join window, «بدأ» once it has passed (QA L-3), otherwise «بعد …» in minutes, hours or days.
 String countdownLabel(DateTime startsAt, {DateTime? now}) {
   final t = now ?? DateTime.now();
-  if (canJoinNow(startsAt, UserRole.vet, now: t)) return 'الآن';
+  if (canJoinNow(startsAt, UserRole.vet, now: t)) return l10n.slots.countdownNow;
   final d = startsAt.difference(t);
-  if (d.isNegative) return 'بدأ';
+  if (d.isNegative) return l10n.slots.countdownStarted;
   if (d.inMinutes < 60) {
     final m = d.inMinutes.clamp(1, 59);
-    return switch (m) {
-      1 => 'بعد دقيقة',
-      2 => 'بعد دقيقتين',
-      _ when m <= 10 => 'بعد ${arabicDigits(m)} دقائق',
-      _ => 'بعد ${arabicDigits(m)} دقيقة',
-    };
+    return l10n.slots.inMinutes(m, localDigits(m));
   }
   if (d.inHours < 24) {
     final h = d.inHours;
-    return switch (h) {
-      1 => 'بعد ساعة',
-      2 => 'بعد ساعتين',
-      _ when h <= 10 => 'بعد ${arabicDigits(h)} ساعات',
-      _ => 'بعد ${arabicDigits(h)} ساعة',
-    };
+    return l10n.slots.inHours(h, localDigits(h));
   }
   final days = _dayOf(startsAt).difference(_dayOf(t)).inDays;
-  return switch (days) {
-    1 => 'بعد يوم',
-    2 => 'بعد يومين',
-    _ => 'بعد ${arabicDigits(days)} أيام',
-  };
+  return l10n.slots.inDays(days, localDigits(days));
 }
 
 /// US-33: the veterinarian's agenda. Adds 30-minute slots (optionally weekly) and removes free ones.
@@ -128,9 +111,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   Future<void> _remove(_Slot s) async {
     final ok = await confirmDialog(
       context,
-      title: 'حذف الموعد',
-      message: 'حذف موعد ${formatDayTime(s.startsAt)}؟',
-      confirmLabel: 'حذف',
+      title: l10n.slots.deleteSlotTitle,
+      message: l10n.slots.deleteSlotMessage(formatDayTime(s.startsAt)),
+      confirmLabel: l10n.slots.delete,
       destructive: true,
     );
     if (!ok) return;
@@ -144,11 +127,11 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('جدول مواعيدي'), actions: const [NotificationBell()]),
+        appBar: AppBar(title: Text(l10n.slots.title), actions: const [NotificationBell()]),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _add,
           icon: const Icon(Icons.add_rounded),
-          label: const Text('إضافة موعد'),
+          label: Text(l10n.slots.addSlot),
         ),
         body: AsyncView<_Agenda>(
           key: _key,
@@ -170,28 +153,28 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               const SizedBox(height: 8),
               _DayStrip(days: days, selected: day, booked: bookedDays, onSelect: (d) => setState(() => _day = d)),
               if (agenda.slots.isEmpty)
-                const EmptyState(
+                EmptyState(
                   icon: Icons.schedule,
-                  illustration: SpeciesCluster(['cat', 'dog', 'horse']),
-                  message: 'لم تنشر أي مواعيد بعد.',
+                  illustration: const SpeciesCluster(['cat', 'dog', 'horse']),
+                  message: l10n.slots.noSlotsYet,
                 )
               else if (daySlots.isEmpty)
                 EmptyState(
                   icon: Icons.event_available_rounded,
                   illustration: const SpeciesCluster(['cat', 'dog', 'horse']),
-                  message: 'أضف أوقاتاً متاحة',
+                  message: l10n.slots.addAvailableTimes,
                   action: FilledButton.tonalIcon(
                     style: tonalButton,
                     onPressed: _add,
                     icon: const Icon(Icons.add_rounded),
-                    label: const Text('إضافة موعد'),
+                    label: Text(l10n.slots.addSlot),
                   ),
                 )
               else ...[
                 _DaySummary(daySlots),
                 for (final (title, part) in [
-                  ('الصباح', daySlots.where((s) => s.startsAt.hour < 12).toList()),
-                  ('المساء', daySlots.where((s) => s.startsAt.hour >= 12).toList()),
+                  (l10n.slots.morning, daySlots.where((s) => s.startsAt.hour < 12).toList()),
+                  (l10n.slots.evening, daySlots.where((s) => s.startsAt.hour >= 12).toList()),
                 ])
                   if (part.isNotEmpty) ...[
                     SectionTitle(title),
@@ -235,7 +218,7 @@ class _NextAppointment extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Text('الموعد القادم', style: text.labelLarge!.copyWith(color: Colors.white70)),
+          Text(l10n.slots.nextAppointment, style: text.labelLarge!.copyWith(color: Colors.white70)),
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -253,7 +236,7 @@ class _NextAppointment extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${a.animalName} · ${a.speciesLabel}', style: text.titleMedium!.merge(onDark).copyWith(fontWeight: FontWeight.w700)),
-              Text('المالك: ${a.ownerFirstName}', style: text.bodyMedium!.copyWith(color: Colors.white70)),
+              Text(l10n.slots.owner(a.ownerFirstName), style: text.bodyMedium!.copyWith(color: Colors.white70)),
               const SizedBox(height: 2),
               Text(formatDayTime(a.startsAt), style: text.bodyMedium!.merge(onDark)),
             ]),
@@ -282,13 +265,13 @@ class _NextAppointment extends StatelessWidget {
             ? FilledButton.icon(
                 onPressed: () => context.push(vetConsultationPath(a.id)),
                 icon: const Icon(Icons.video_call_rounded),
-                label: const Text('الانضمام إلى الاستشارة'),
+                label: Text(l10n.slots.joinConsultation),
               )
             : FilledButton.tonalIcon(
                 style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Palette.juniper),
                 onPressed: () => context.push(vetCasePath(a.caseId)),
                 icon: const Icon(Icons.assignment_outlined),
-                label: const Text('تفاصيل الحالة'),
+                label: Text(l10n.slots.caseDetails),
               ),
       ]),
     );
@@ -317,7 +300,7 @@ class _DayStrip extends StatelessWidget {
         itemBuilder: (context, i) {
           final d = days[i];
           final on = d == selected;
-          final name = switch (i) { 0 => 'اليوم', 1 => 'غداً', _ => _weekday.format(d) };
+          final name = switch (i) { 0 => l10n.slots.today, 1 => l10n.slots.tomorrow, _ => _weekday.format(d) };
           return Semantics(
             button: true,
             selected: on,
@@ -377,7 +360,7 @@ class _DaySummary extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
       child: Text(
-        '${_slotsLabel(slots.length)} · ${arabicDigits(booked)} محجوز · ${arabicDigits(open)} متاح',
+        l10n.slots.daySummary(_slotsLabel(slots.length), localDigits(booked), localDigits(open)),
         style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Palette.muted),
       ),
     );
@@ -420,13 +403,13 @@ class _AgendaRow extends StatelessWidget {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         if (a != null) ...[
                           Text(a.animalName, style: text.titleSmall),
-                          Text('المالك: ${a.ownerFirstName}', style: text.bodySmall),
+                          Text(l10n.slots.owner(a.ownerFirstName), style: text.bodySmall),
                         ],
-                        if (a == null) const StatusPill('محجوز', tone: Tone.accent, dot: true),
+                        if (a == null) StatusPill(l10n.slots.booked, tone: Tone.accent, dot: true),
                       ]),
                     ),
                     if (a != null) ...[
-                      const StatusPill('محجوز', tone: Tone.accent, dot: true),
+                      StatusPill(l10n.slots.booked, tone: Tone.accent, dot: true),
                       const Icon(Icons.chevron_right_rounded, color: Palette.muted),
                     ],
                   ]),
@@ -447,11 +430,11 @@ class _AgendaRow extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(past ? 'مضى دون حجز' : 'متاح', style: text.bodyMedium!.copyWith(color: Palette.muted)),
+                      child: Text(past ? l10n.slots.passedUnbooked : l10n.slots.available, style: text.bodyMedium!.copyWith(color: Palette.muted)),
                     ),
                     if (!past)
                       PopupMenuButton<void>(
-                      tooltip: 'خيارات',
+                      tooltip: l10n.slots.options,
                       icon: const Icon(Icons.more_horiz_rounded, color: Palette.muted),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       itemBuilder: (_) => [
@@ -460,7 +443,7 @@ class _AgendaRow extends StatelessWidget {
                           child: Row(children: [
                             const Icon(Icons.delete_outline_rounded, color: Palette.danger, size: 20),
                             const SizedBox(width: 10),
-                            Text('حذف', style: text.bodyMedium!.copyWith(color: Palette.danger)),
+                            Text(l10n.slots.delete, style: text.bodyMedium!.copyWith(color: Palette.danger)),
                           ]),
                         ),
                       ],
@@ -523,13 +506,13 @@ class _AddSlotSheetState extends State<_AddSlotSheet> {
         Row(children: [
           const IconTile(Icons.add_alarm_rounded, size: 40),
           const SizedBox(width: 12),
-          Expanded(child: Text('موعد جديد (30 دقيقة)', style: Theme.of(context).textTheme.titleLarge)),
+          Expanded(child: Text(l10n.slots.newSlot, style: Theme.of(context).textTheme.titleLarge)),
         ]),
         const SizedBox(height: 18),
         OutlinedButton.icon(
           style: fieldStyle,
           icon: const Icon(Icons.calendar_today),
-          label: Text(_day == null ? 'اختر اليوم' : formatDay(_day!)),
+          label: Text(_day == null ? l10n.slots.chooseDay : formatDay(_day!)),
           onPressed: () async {
             final d = await showDatePicker(
               context: context,
@@ -544,7 +527,7 @@ class _AddSlotSheetState extends State<_AddSlotSheet> {
         OutlinedButton.icon(
           style: fieldStyle,
           icon: const Icon(Icons.access_time),
-          label: Text(_time == null ? 'اختر وقت البداية' : _time!.format(context)),
+          label: Text(_time == null ? l10n.slots.chooseStartTime : _time!.format(context)),
           onPressed: () async {
             final t = await showTimePicker(context: context, initialTime: _time ?? const TimeOfDay(hour: 17, minute: 0));
             if (t != null) setState(() => _time = t);
@@ -553,18 +536,18 @@ class _AddSlotSheetState extends State<_AddSlotSheet> {
         const SizedBox(height: 16),
         DropdownButtonFormField<int>(
           initialValue: _weeks,
-          decoration: const InputDecoration(labelText: 'التكرار أسبوعياً'),
-          items: const [
-            DropdownMenuItem(value: 0, child: Text('بدون تكرار')),
-            DropdownMenuItem(value: 1, child: Text('أسبوع واحد إضافي')),
-            DropdownMenuItem(value: 2, child: Text('أسبوعان إضافيان')),
-            DropdownMenuItem(value: 3, child: Text('3 أسابيع إضافية')),
-            DropdownMenuItem(value: 4, child: Text('4 أسابيع إضافية')),
+          decoration: InputDecoration(labelText: l10n.slots.repeatWeekly),
+          items: [
+            DropdownMenuItem(value: 0, child: Text(l10n.slots.noRepeat)),
+            DropdownMenuItem(value: 1, child: Text(l10n.slots.oneMoreWeek)),
+            DropdownMenuItem(value: 2, child: Text(l10n.slots.twoMoreWeeks)),
+            DropdownMenuItem(value: 3, child: Text(l10n.slots.threeMoreWeeks)),
+            DropdownMenuItem(value: 4, child: Text(l10n.slots.fourMoreWeeks)),
           ],
           onChanged: (v) => setState(() => _weeks = v ?? 0),
         ),
         const SizedBox(height: 20),
-        BusyButton(busy: _busy, onPressed: _start == null ? null : _save, label: 'إضافة'),
+        BusyButton(busy: _busy, onPressed: _start == null ? null : _save, label: l10n.slots.add),
       ]),
     );
   }

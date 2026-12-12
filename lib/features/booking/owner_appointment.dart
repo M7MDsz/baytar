@@ -1,4 +1,5 @@
 import '../../core/formatting.dart';
+import '../../l10n/l10n.dart';
 
 class OwnerAppointment {
   const OwnerAppointment({
@@ -59,10 +60,14 @@ class OwnerAppointment {
   bool get isUpcoming => status == 'booked' && endedAt == null && startsAt.add(const Duration(minutes: 30)).isAfter(DateTime.now());
 
   String get statusLabel => switch (status) {
-        'cancelled' => 'ملغى',
-        'completed' => 'مكتمل',
-        'missed' => noShowBy == 'vet' ? 'لم ينضم الطبيب' : 'لم تنضم',
-        _ => !isUpcoming ? 'انتهى' : startsAt.isAfter(DateTime.now()) ? 'قادم' : 'جارية الآن',
+        'cancelled' => l10n.booking.statusCanceled,
+        'completed' => l10n.booking.statusCompleted,
+        'missed' => noShowBy == 'vet' ? l10n.booking.statusVetMissed : l10n.booking.statusYouMissed,
+        _ => !isUpcoming
+            ? l10n.booking.statusEnded
+            : startsAt.isAfter(DateTime.now())
+                ? l10n.booking.statusUpcoming
+                : l10n.booking.statusInProgress,
       };
 
   factory OwnerAppointment.fromMap(Map<String, dynamic> m) => OwnerAppointment(

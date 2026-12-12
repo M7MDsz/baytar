@@ -3,6 +3,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../app/theme.dart';
 import '../../core/storage.dart';
+import '../../l10n/l10n.dart';
 import '../cases/case_record.dart';
 import '../cases/cases_repository.dart';
 
@@ -15,7 +16,10 @@ class MediaGallery extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return Text('لا توجد مرفقات.', style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Palette.muted));
+      return Text(
+        l10n.caseReview.noAttachments,
+        style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Palette.muted),
+      );
     }
     return Wrap(spacing: 10, runSpacing: 10, children: [
       for (final m in items)

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/theme.dart';
 import '../../core/formatting.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../animals/animal.dart';
 import '../animals/animal_photo.dart';
 import '../animals/animals_repository.dart';
@@ -25,7 +26,7 @@ class AnimalHistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('السجل الطبي')),
+        appBar: AppBar(title: Text(l10n.history.medicalHistory)),
         body: AsyncView<(Animal, List<HistoryEntry>)>(
           load: _load,
           builder: (context, data, _) {
@@ -39,7 +40,7 @@ class AnimalHistoryScreen extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('سجل ${animal.name}', style: text.titleLarge),
+                      Text(l10n.history.historyOf(animal.name), style: text.titleLarge),
                       const SizedBox(height: 2),
                       Text(consultationCountLabel(entries.length), style: text.bodyMedium!.copyWith(color: Palette.muted)),
                     ]),
@@ -51,18 +52,17 @@ class AnimalHistoryScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 32),
                   child: EmptyState(
                     icon: Icons.history_rounded,
-                    message: 'لا توجد استشارات سابقة في سجل ${animal.name}.\n'
-                        'بعد كل استشارة ستجد هنا تاريخها والطبيب ونتيجتها.',
+                    message: l10n.history.noConsultationsFor(animal.name),
                     action: FilledButton.tonalIcon(
                       style: tonalButton,
                       onPressed: () => context.push('/cases/new?animal=${animal.id}'),
                       icon: const Icon(Icons.add_rounded),
-                      label: const Text('حالة جديدة'),
+                      label: Text(l10n.history.newCase),
                     ),
                   ),
                 )
               else ...[
-                const SectionTitle('الاستشارات · الأحدث أولاً'),
+                SectionTitle(l10n.history.newestFirst),
                 for (var i = 0; i < entries.length; i++)
                   _Reveal(index: i, child: _HistoryRow(animalId: animalId, entry: entries[i])),
               ],

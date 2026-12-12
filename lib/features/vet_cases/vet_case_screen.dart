@@ -6,6 +6,7 @@ import '../../core/formatting.dart';
 import '../../core/session.dart';
 import '../../core/supabase.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../animals/animal.dart';
 import '../case_review/info_request.dart';
 import '../case_review/info_request_card.dart';
@@ -87,15 +88,15 @@ class _VetCaseScreenState extends State<VetCaseScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('الحالة')),
+        appBar: AppBar(title: Text(l10n.vetCases.title)),
         body: AsyncView<_VetCase?>(
           key: _key,
           load: _load,
           builder: (context, data, _) {
             if (data == null) {
-              return ListView(children: const [
-                SizedBox(height: 100),
-                EmptyState(icon: Icons.lock_outline, message: 'لا يمكنك فتح هذه الحالة لأنها غير مسندة إليك.'),
+              return ListView(children: [
+                const SizedBox(height: 100),
+                EmptyState(icon: Icons.lock_outline, message: l10n.vetCases.notAssigned),
               ]);
             }
             final c = data.record, a = data.animal, appt = data.appointment;
@@ -116,13 +117,13 @@ class _VetCaseScreenState extends State<VetCaseScreen> {
                 ]),
               ),
               InfoCard(children: [
-                InfoRow('السلالة', a.breed),
-                InfoRow('الجنس', a.sexLabel),
-                InfoRow('العمر', a.ageLabel),
-                InfoRow('الوزن', a.weightKg == null ? null : '${a.weightKg} كجم'),
-                InfoRow('حالات معروفة', a.conditions),
-                InfoRow('الحساسية', a.allergies),
-                if (startsAt != null) InfoRow('الموعد', formatDayTime(startsAt)),
+                InfoRow(l10n.vetCases.breed, a.breed),
+                InfoRow(l10n.vetCases.sex, a.sexLabel),
+                InfoRow(l10n.vetCases.age, a.ageLabel),
+                InfoRow(l10n.vetCases.weight, a.weightKg == null ? null : l10n.vetCases.weightKg(a.weightKg!)),
+                InfoRow(l10n.vetCases.knownConditions, a.conditions),
+                InfoRow(l10n.vetCases.allergies, a.allergies),
+                if (startsAt != null) InfoRow(l10n.vetCases.appointment, formatDayTime(startsAt)),
               ]),
               SummaryReviewPanel(
                 caseId: c.id,
@@ -130,10 +131,10 @@ class _VetCaseScreenState extends State<VetCaseScreen> {
                 voicePath: c.voicePath,
                 summaryBuilder: (content, status) => SummaryCard(content: content, status: status),
               ),
-              const SectionTitle('المرفقات'),
+              SectionTitle(l10n.vetCases.attachments),
               AppCard(child: MediaGallery(items: c.media)),
               for (final r in data.referrals) ReferralCard(referral: r),
-              if (data.requests.isNotEmpty) const SectionTitle('طلبات المعلومات'),
+              if (data.requests.isNotEmpty) SectionTitle(l10n.vetCases.infoRequests),
               for (final r in data.requests) InfoRequestCard(request: r),
               const SizedBox(height: 20),
               if (appt != null && startsAt != null && appt['status'] == 'booked' && canJoinNow(
@@ -145,12 +146,12 @@ class _VetCaseScreenState extends State<VetCaseScreen> {
                 FilledButton.icon(
                   onPressed: () => context.push(vetConsultationPath(appt['id'] as String)),
                   icon: const Icon(Icons.video_call_rounded),
-                  label: const Text('الانضمام إلى الاستشارة'),
+                  label: Text(l10n.vetCases.joinConsultation),
                 ),
                 const SizedBox(height: 8),
               ],
               if (appt != null && appt['follow_up_of'] != null)
-                const NoticeBanner('موعد متابعة: استشارك المالك في هذه الحالة من قبل.', icon: Icons.event_repeat_rounded),
+                NoticeBanner(l10n.vetCases.followUpNotice, icon: Icons.event_repeat_rounded),
               if (appt != null && startsAt != null)
                 NoShowButton(
                   appointmentId: appt['id'] as String,
@@ -168,14 +169,18 @@ class _VetCaseScreenState extends State<VetCaseScreen> {
                   style: tonalButton,
                   onPressed: () => context.push(outcomeFormPath(appt['id'] as String)),
                   icon: const Icon(Icons.edit_note_rounded),
-                  label: const Text('توثيق نتيجة الاستشارة'),
+                  label: Text(l10n.vetCases.documentOutcome),
                 ),
               if (appt != null && appt['started_at'] != null && appt['status'] != 'missed') ...[
                 TreatmentNotesSection(appointmentId: appt['id'] as String, caseId: c.id),
                 const SizedBox(height: 16),
               ],
               const SizedBox(height: 8),
-              OutlinedButton.icon(onPressed: _requestInfo, icon: const Icon(Icons.help_outline), label: const Text('طلب معلومات إضافية')),
+              OutlinedButton.icon(
+                onPressed: _requestInfo,
+                icon: const Icon(Icons.help_outline),
+                label: Text(l10n.vetCases.requestMoreInfo),
+              ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: () async {
@@ -183,7 +188,7 @@ class _VetCaseScreenState extends State<VetCaseScreen> {
                   if (saved == true) _refresh();
                 },
                 icon: const Icon(Icons.local_hospital_outlined),
-                label: const Text('يحتاج زيارة عيادة (إحالة)'),
+                label: Text(l10n.vetCases.needsClinicVisit),
               ),
             ]);
           },
@@ -206,7 +211,7 @@ class _RequestInfoSheetState extends State<_RequestInfoSheet> {
 
   Future<void> _send() async {
     if (_message.text.trim().isEmpty) {
-      showSnack(context, 'اكتب ما تحتاجه من المالك', error: true);
+      showSnack(context, l10n.vetCases.requestInfoEmpty, error: true);
       return;
     }
     setState(() => _busy = true);
@@ -233,17 +238,17 @@ class _RequestInfoSheetState extends State<_RequestInfoSheet> {
           Row(children: [
             const IconTile(Icons.help_outline_rounded, tone: Tone.accent, size: 40),
             const SizedBox(width: 12),
-            Expanded(child: Text('طلب معلومات من المالك', style: Theme.of(context).textTheme.titleLarge)),
+            Expanded(child: Text(l10n.vetCases.requestInfoTitle, style: Theme.of(context).textTheme.titleLarge)),
           ]),
           const SizedBox(height: 16),
           TextField(
             controller: _message,
             minLines: 3,
             maxLines: 6,
-            decoration: const InputDecoration(hintText: 'مثال: أرسل صورة واضحة للجرح من قريب'),
+            decoration: InputDecoration(hintText: l10n.vetCases.requestInfoHint),
           ),
           const SizedBox(height: 16),
-          BusyButton(busy: _busy, onPressed: _send, label: 'إرسال الطلب', icon: Icons.send_rounded),
+          BusyButton(busy: _busy, onPressed: _send, label: l10n.vetCases.sendRequest, icon: Icons.send_rounded),
         ]),
       );
 }

@@ -7,6 +7,7 @@ import 'package:record/record.dart';
 
 import '../../app/theme.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'voice_note.dart';
 import 'voice_player.dart';
 
@@ -35,7 +36,7 @@ class _VoiceRecorderFieldState extends State<VoiceRecorderField> {
   Future<void> _start() async {
     if (!await _recorder.hasPermission()) {
       if (mounted) {
-        showSnack(context, 'الميكروفون غير متاح. اسمح لبيطار باستخدام الميكروفون من إعدادات الجهاز.', error: true);
+        showSnack(context, l10n.voice.micNotAllowed, error: true);
       }
       return;
     }
@@ -48,7 +49,7 @@ class _VoiceRecorderFieldState extends State<VoiceRecorderField> {
     try {
       await _recorder.start(kIsWeb ? webRecordConfig : const RecordConfig(encoder: AudioEncoder.aacLc), path: path);
     } catch (_) {
-      if (mounted) showSnack(context, 'الميكروفون غير متاح على هذا الجهاز.', error: true);
+      if (mounted) showSnack(context, l10n.voice.micUnavailable, error: true);
       return;
     }
     setState(() {
@@ -71,9 +72,9 @@ class _VoiceRecorderFieldState extends State<VoiceRecorderField> {
   Future<void> _delete() async {
     final ok = await confirmDialog(
       context,
-      title: 'حذف التسجيل',
-      message: 'هل تريد حذف التسجيل الصوتي؟ يمكنك تسجيل بديل بعد الحذف.',
-      confirmLabel: 'حذف',
+      title: l10n.voice.deleteRecording,
+      message: l10n.voice.deleteRecordingMessage,
+      confirmLabel: l10n.voice.delete,
       destructive: true,
     );
     if (ok) widget.onChanged(null);
@@ -97,7 +98,7 @@ class _VoiceRecorderFieldState extends State<VoiceRecorderField> {
           const Icon(Icons.fiber_manual_record, color: Palette.danger, size: 18),
           const SizedBox(width: 8),
           Text(
-            'جارٍ التسجيل ${_elapsed.inMinutes}:${(_elapsed.inSeconds % 60).toString().padLeft(2, '0')}',
+            l10n.voice.recordingFor('${_elapsed.inMinutes}:${(_elapsed.inSeconds % 60).toString().padLeft(2, '0')}'),
             style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Palette.danger),
           ),
           const Spacer(),
@@ -109,7 +110,7 @@ class _VoiceRecorderFieldState extends State<VoiceRecorderField> {
             ),
             onPressed: _stop,
             icon: const Icon(Icons.stop_rounded),
-            label: const Text('إيقاف'),
+            label: Text(l10n.voice.stop),
           ),
         ]),
       );
@@ -119,13 +120,13 @@ class _VoiceRecorderFieldState extends State<VoiceRecorderField> {
         style: tonalButton,
         onPressed: widget.enabled ? _start : null,
         icon: const Icon(Icons.mic_none_rounded),
-        label: const Text('تسجيل وصف صوتي'),
+        label: Text(l10n.voice.recordVoice),
       );
     }
     return VoicePlayer(
       key: ValueKey(note.localPath ?? note.remotePath),
       note: note,
-      trailing: IconButton(tooltip: 'حذف التسجيل', onPressed: _delete, icon: const Icon(Icons.delete_outline)),
+      trailing: IconButton(tooltip: l10n.voice.deleteRecording, onPressed: _delete, icon: const Icon(Icons.delete_outline)),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import '../../core/formatting.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'treatment_note.dart';
 
 /// US-37: one issued treatment note: the veterinarian's name, license number and issue date, the care instructions
@@ -29,42 +30,45 @@ class TreatmentNoteCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(note.correctsNoteId == null ? 'ملاحظة علاج' : 'ملاحظة علاج (تصحيح)',
+              Text(note.correctsNoteId == null ? l10n.treatmentNotes.note : l10n.treatmentNotes.noteCorrection,
                   style: text.titleMedium!.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 2),
-              Text('صدرت ${formatDayTime(note.issuedAt)}', style: text.bodySmall),
+              Text(l10n.treatmentNotes.issuedAt(formatDayTime(note.issuedAt)), style: text.bodySmall),
             ]),
           ),
         ]),
         const SizedBox(height: 10),
         Wrap(spacing: 6, runSpacing: 6, children: [
           if (replaced)
-            const StatusPill('صدر تصحيح لها', tone: Tone.neutral, icon: Icons.history_rounded)
+            StatusPill(l10n.treatmentNotes.correctedPill, tone: Tone.neutral, icon: Icons.history_rounded)
           else
-            const StatusPill('نهائية، لا تُعدّل', tone: Tone.success, icon: Icons.lock_outline_rounded),
+            StatusPill(l10n.treatmentNotes.finalPill, tone: Tone.success, icon: Icons.lock_outline_rounded),
         ]),
         if (instructions.isNotEmpty) ...[
           const SizedBox(height: 12),
-          Text('تعليمات العناية', style: text.bodyMedium!.copyWith(color: Palette.muted)),
+          Text(l10n.treatmentNotes.careInstructions, style: text.bodyMedium!.copyWith(color: Palette.muted)),
           const SizedBox(height: 4),
           SelectableText(instructions, style: text.bodyLarge),
         ],
         if (note.medicines.isNotEmpty) ...[
           const SizedBox(height: 12),
-          Text('الأدوية', style: text.bodyMedium!.copyWith(color: Palette.muted)),
+          Text(l10n.treatmentNotes.medicines, style: text.bodyMedium!.copyWith(color: Palette.muted)),
           for (final m in note.medicines) _MedicineRow(medicine: m),
         ],
         const SizedBox(height: 10),
         const Divider(),
         const SizedBox(height: 6),
-        Text('${vetTitle(note.vetName)} · ترخيص رقم ${note.licenseNumber}', style: text.bodySmall!.copyWith(color: Palette.body)),
+        Text(
+          l10n.treatmentNotes.vetAndLicense(vetTitle(note.vetName), note.licenseNumber),
+          style: text.bodySmall!.copyWith(color: Palette.body),
+        ),
         if (onCorrect != null && !replaced)
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: TextButton.icon(
               onPressed: onCorrect,
               icon: const Icon(Icons.edit_note_rounded),
-              label: const Text('إصدار تصحيح'),
+              label: Text(l10n.treatmentNotes.issueCorrection),
             ),
           ),
       ]),
@@ -72,10 +76,13 @@ class TreatmentNoteCard extends StatelessWidget {
   }
 }
 
-/// «د. سارة القحطاني», without repeating an existing «د.».
+/// «د. سارة القحطاني» ("Dr. …" in English), without repeating an existing «د.» (or "Dr.").
 String vetTitle(String fullName) {
   final name = fullName.trim();
-  return name.startsWith('د.') || name.startsWith('د ') ? name : 'د. $name';
+  final titled = name.startsWith('د.') ||
+      name.startsWith('د ') ||
+      (l10n.isEnglish && (name.startsWith('Dr.') || name.startsWith('Dr ')));
+  return titled ? name : l10n.treatmentNotes.vetTitle(name);
 }
 
 class _MedicineRow extends StatelessWidget {
@@ -93,7 +100,10 @@ class _MedicineRow extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(medicine.name, style: text.titleSmall),
         const SizedBox(height: 4),
-        Text('${medicine.dose} · ${medicine.frequency} · لمدة ${medicine.duration}', style: text.bodyMedium),
+        Text(
+          l10n.treatmentNotes.medicineLine(medicine.dose, medicine.frequency, medicine.duration),
+          style: text.bodyMedium,
+        ),
       ]),
     );
   }

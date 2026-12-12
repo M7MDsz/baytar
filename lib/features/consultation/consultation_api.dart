@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/supabase.dart';
+import '../../l10n/l10n.dart';
 import 'join_window.dart';
 
 class JoinRefused implements Exception {
@@ -8,7 +9,7 @@ class JoinRefused implements Exception {
 
   final String reason;
 
-  String get message => joinRefusedText[reason] ?? 'تعذر الدخول إلى الاستشارة.';
+  String get message => joinRefusedText[reason] ?? l10n.consultation.joinFailed;
 }
 
 typedef RoomAccess = ({String url, String token});

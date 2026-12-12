@@ -5,6 +5,7 @@ import '../../app/theme.dart';
 import '../../core/errors.dart';
 import '../../core/formatting.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'booking_repository.dart';
 import 'slot_picker.dart';
 
@@ -42,7 +43,7 @@ class _BookingScreenState extends State<BookingScreen> {
 
   Future<void> _confirm() async {
     if (_slot == null || _caseId == null) {
-      showSnack(context, 'اختر الموعد والحالة أولاً', error: true);
+      showSnack(context, l10n.booking.chooseTimeAndCaseFirst, error: true);
       return;
     }
     setState(() => _busy = true);
@@ -53,10 +54,10 @@ class _BookingScreenState extends State<BookingScreen> {
         context: context,
         builder: (context) => AlertDialog(
           icon: const SuccessCheck(),
-          title: const Text('تم تأكيد الحجز'),
-          content: Text('موعدك ${formatDayTime(_slot!.startsAt)}${widget.vetName == null ? '' : ' مع ${widget.vetName}'}.'),
+          title: Text(l10n.booking.bookingConfirmed),
+          content: Text(l10n.booking.bookedFor(formatDayTime(_slot!.startsAt), widget.vetName)),
           actionsAlignment: MainAxisAlignment.center,
-          actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('حسناً'))],
+          actions: [FilledButton(onPressed: () => Navigator.pop(context), child: Text(l10n.booking.ok))],
         ),
       );
       if (mounted) context.go('/appointments');
@@ -75,10 +76,10 @@ class _BookingScreenState extends State<BookingScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.vetName == null ? 'حجز موعد' : 'حجز موعد مع ${widget.vetName}')),
+        appBar: AppBar(title: Text(l10n.booking.bookTitle(widget.vetName))),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
           SectionCard(
-            title: '1. اختر الموعد',
+            title: l10n.booking.chooseTimeStep,
             icon: Icons.schedule,
             child: SlotPicker(
               key: _pickerKey,
@@ -88,7 +89,7 @@ class _BookingScreenState extends State<BookingScreen> {
             ),
           ),
           SectionCard(
-            title: '2. اختر الحالة',
+            title: l10n.booking.chooseCaseStep,
             icon: Icons.assignment_outlined,
             child: FutureBuilder<List<BookableCase>>(
               future: _cases,
@@ -96,7 +97,7 @@ class _BookingScreenState extends State<BookingScreen> {
                 if (!snap.hasData) return const LinearProgressIndicator();
                 final cases = snap.data!;
                 if (cases.isEmpty) {
-                  return const NoticeBanner('لا توجد حالة مرسلة بدون موعد. أرسل حالة لحيوانك أولاً.', tone: Tone.neutral);
+                  return NoticeBanner(l10n.booking.noBookableCase, tone: Tone.neutral);
                 }
                 return RadioGroup<String>(
                   groupValue: _caseId,
@@ -126,14 +127,14 @@ class _BookingScreenState extends State<BookingScreen> {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    'الموعد المختار: ${formatDayTime(_slot!.startsAt)}',
+                    l10n.booking.selectedTime(formatDayTime(_slot!.startsAt)),
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.labelLarge,
                   ),
                 ),
               ]),
             ),
-          BusyButton(busy: _busy, onPressed: _confirm, label: 'تأكيد الحجز'),
+          BusyButton(busy: _busy, onPressed: _confirm, label: l10n.booking.confirmBooking),
         ]),
       );
 }

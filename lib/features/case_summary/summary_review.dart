@@ -1,6 +1,5 @@
-import 'package:intl/intl.dart';
-
 import '../../core/formatting.dart';
+import '../../l10n/l10n.dart';
 import '../voice/model/transcript_label.dart';
 import 'model/case_summary.dart';
 
@@ -8,15 +7,15 @@ import 'model/case_summary.dart';
 enum ReviewAction { accept, disregard }
 
 /// The codes `vet_case_summary` and `review_summary` raise, in the app's words.
-const summaryReviewErrors = {
-  'already_reviewed': 'تمت مراجعة هذا الملخص من قبل.',
-  'no_summary_to_review': 'لا يوجد ملخص بانتظار المراجعة.',
-  'not_assigned': 'هذه الحالة غير مسندة إليك.',
-  'bad_action': 'تعذّر تنفيذ هذا الإجراء.',
-  'no_summary_to_edit': 'لا يوجد ملخص يمكن تعديله.',
-  'bad_summary': 'أبقِ عنصراً واحداً على الأقل في الملخص، ولا يزيد أي عنصر على ٣٠٠ حرف.',
-  'quote_not_from_owner': 'لا يمكن نسب كلام إلى المالك لم يكتبه.',
-};
+Map<String, String> get summaryReviewErrors => {
+      'already_reviewed': l10n.summary.alreadyReviewed,
+      'no_summary_to_review': l10n.summary.noSummaryToReview,
+      'not_assigned': l10n.summary.notAssigned,
+      'bad_action': l10n.summary.badAction,
+      'no_summary_to_edit': l10n.summary.noSummaryToEdit,
+      'bad_summary': l10n.summary.badSummary,
+      'quote_not_from_owner': l10n.summary.quoteNotFromOwner,
+    };
 
 /// US-25: what `vet_case_summary` returns for one case: the owner's original description, the recording and its
 /// transcript, next to the AI summary and the veterinarian's decision on it.
@@ -74,19 +73,21 @@ class VetCaseSummary {
   }
 }
 
-/// «د. سارة» from a full name; an existing «د.» is not repeated.
+/// «د. سارة» from a full name (in English «Dr. Bennett», by surname); an existing «د.» or «Dr.» is not repeated.
 String doctorTitle(String? fullName) {
-  final words = (fullName ?? '').trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty && w != 'د.' && w != 'د');
-  return words.isEmpty ? 'الطبيب' : 'د. ${words.first}';
+  const titles = {'د.', 'د', 'Dr.', 'Dr'};
+  final words = (fullName ?? '').trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty && !titles.contains(w));
+  if (words.isEmpty) return l10n.summary.theVet;
+  return l10n.summary.doctor(l10n.isEnglish ? words.last : words.first);
 }
 
 /// After a decision: who made it and when, for example «قبله د. سارة · 2 نوفمبر 9:40 م». Null before one.
 String? reviewCaption(SummaryStatus status, String? reviewerName, DateTime? reviewedAt) {
   if (!status.reviewed) return null;
-  final verb = status == SummaryStatus.accepted ? 'قبله' : 'تجاهله';
+  final who = doctorTitle(reviewerName);
   return [
-    '$verb ${doctorTitle(reviewerName)}',
-    if (reviewedAt != null) DateFormat('d MMMM h:mm a', 'ar').format(reviewedAt.toLocal()),
+    status == SummaryStatus.accepted ? l10n.summary.acceptedBy(who) : l10n.summary.disregardedBy(who),
+    if (reviewedAt != null) _decisionTime(reviewedAt),
   ].join(' · ');
 }
 
@@ -95,8 +96,11 @@ String? reviewCaption(SummaryStatus status, String? reviewerName, DateTime? revi
 String? editCaption(String? editorName, DateTime? editedAt) {
   if (editedAt == null) return null;
   return [
-    'عدّله ${doctorTitle(editorName)}',
-    DateFormat('d MMMM h:mm a', 'ar').format(editedAt.toLocal()),
-    'الأصل من الذكاء الاصطناعي',
+    l10n.summary.editedBy(doctorTitle(editorName)),
+    _decisionTime(editedAt),
+    l10n.summary.originallyFromAi,
   ].join(' · ');
 }
+
+/// «2 نوفمبر 9:40 م» / "November 2, 9:40 PM".
+String _decisionTime(DateTime at) => dateFormat('d MMMM h:mm a', 'MMMM d, h:mm a').format(at.toLocal());

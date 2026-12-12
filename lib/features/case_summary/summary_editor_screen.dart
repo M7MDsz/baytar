@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import '../../core/errors.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'model/case_summary.dart';
 import 'summary_review.dart';
 import 'summary_review_repository.dart';
@@ -63,10 +64,10 @@ class _Line {
 class _SummaryEditorScreenState extends State<SummaryEditorScreen> {
   late final _fields = [
     for (final (label, item) in [
-      ('الشكوى الرئيسية', widget.content.chiefComplaint),
-      ('المدة', widget.content.duration),
-      ('البداية', widget.content.onset),
-      ('المنطقة المصابة', widget.content.affectedArea),
+      (l10n.summary.chiefComplaint, widget.content.chiefComplaint),
+      (l10n.summary.duration, widget.content.duration),
+      (l10n.summary.onset, widget.content.onset),
+      (l10n.summary.affectedArea, widget.content.affectedArea),
     ])
       (label, _Line(item)),
   ];
@@ -86,7 +87,7 @@ class _SummaryEditorScreenState extends State<SummaryEditorScreen> {
       symptoms: [for (final s in _symptoms) s.value],
     );
     if (content == null) {
-      showSnack(context, 'أبقِ عنصراً واحداً على الأقل في الملخص.', error: true);
+      showSnack(context, l10n.summary.keepOneItem, error: true);
       return;
     }
     setState(() => _busy = true);
@@ -116,18 +117,15 @@ class _SummaryEditorScreenState extends State<SummaryEditorScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('تعديل الملخص')),
+      appBar: AppBar(title: Text(l10n.summary.editSummary)),
       body: Column(children: [
         Expanded(
           child: ListView(padding: pagePadding(context), children: [
-            const NoticeBanner(
-              'صحّح ما يلزم فقط. يبقى وصف المالك الأصلي كما هو، ويبقى الملخص معلَّماً بأنه من الذكاء الاصطناعي وأنك عدّلته.',
-              icon: Icons.info_outline_rounded,
-            ),
+            NoticeBanner(l10n.summary.editorNotice, icon: Icons.info_outline_rounded),
             const SizedBox(height: 4),
-            Wrap(spacing: 6, children: const [StatusPill('ليس تشخيصاً', icon: Icons.info_outline_rounded)]),
+            Wrap(spacing: 6, children: [StatusPill(l10n.summary.notADiagnosis, icon: Icons.info_outline_rounded)]),
             SectionCard(
-              title: 'الحقول',
+              title: l10n.summary.fields,
               icon: Icons.notes_rounded,
               child: Column(children: [
                 for (final (label, line) in _fields) ...[
@@ -137,18 +135,18 @@ class _SummaryEditorScreenState extends State<SummaryEditorScreen> {
               ]),
             ),
             SectionCard(
-              title: 'الأعراض',
+              title: l10n.summary.symptoms,
               icon: Icons.format_list_bulleted_rounded,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 if (_symptoms.isEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: Text('لا توجد أعراض في الملخص.', style: text.bodyMedium!.copyWith(color: Palette.muted)),
+                    child: Text(l10n.summary.noSymptoms, style: text.bodyMedium!.copyWith(color: Palette.muted)),
                   ),
                 for (var i = 0; i < _symptoms.length; i++) ...[
                   _ItemField(
                     key: ObjectKey(_symptoms[i]),
-                    label: 'عرض ${i + 1}',
+                    label: l10n.summary.symptomNumber(i + 1),
                     line: _symptoms[i],
                     onRemove: () => _removeSymptom(i),
                   ),
@@ -158,14 +156,14 @@ class _SummaryEditorScreenState extends State<SummaryEditorScreen> {
                   OutlinedButton.icon(
                     onPressed: _addSymptom,
                     icon: const Icon(Icons.add_rounded),
-                    label: const Text('إضافة عرض'),
+                    label: Text(l10n.summary.addSymptom),
                   ),
               ]),
             ),
           ]),
         ),
         BottomActionBar(children: [
-          BusyButton(busy: _busy, onPressed: _save, label: 'حفظ التعديل', icon: Icons.check_rounded),
+          BusyButton(busy: _busy, onPressed: _save, label: l10n.summary.saveEdit, icon: Icons.check_rounded),
         ]),
       ]),
     );
@@ -193,13 +191,17 @@ class _ItemField extends StatelessWidget {
           counterText: '',
           suffixIcon: onRemove == null
               ? null
-              : IconButton(tooltip: 'حذف العرض', icon: const Icon(Icons.delete_outline_rounded), onPressed: onRemove),
+              : IconButton(
+                  tooltip: l10n.summary.removeSymptom,
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  onPressed: onRemove,
+                ),
         ),
       ),
       Padding(
         padding: const EdgeInsetsDirectional.only(start: 4, top: 4),
         child: Text(
-          line.quote == null ? 'أضافه الطبيب، دون اقتباس من المالك' : 'من كلام المالك: «${line.quote}»',
+          line.quote == null ? l10n.summary.addedByVet : l10n.summary.fromOwner(line.quote!),
           style: text.bodySmall,
         ),
       ),

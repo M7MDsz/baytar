@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../notifications/notification_bell.dart';
 import 'animal.dart';
 import 'animal_photo.dart';
@@ -25,11 +26,11 @@ class _AnimalsScreenState extends State<AnimalsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('حيواناتي'), actions: const [NotificationBell()]),
+        appBar: AppBar(title: Text(l10n.common.tabMyAnimals), actions: const [NotificationBell()]),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _open('/animals/new'),
           icon: const Icon(Icons.add),
-          label: const Text('إضافة حيوان'),
+          label: Text(l10n.animals.addAnimal),
         ),
         body: AsyncView<List<Animal>>(
           key: _listKey,
@@ -40,11 +41,11 @@ class _AnimalsScreenState extends State<AnimalsScreen> {
                   EmptyState(
                     icon: Icons.pets,
                     illustration: const SpeciesCluster(['cat', 'dog', 'camel']),
-                    message: 'لم تضف أي حيوان بعد.\nابدأ بإضافة ملف لحيوانك.',
+                    message: l10n.animals.noAnimalsYet,
                     action: FilledButton.icon(
                       onPressed: () => _open('/animals/new'),
                       icon: const Icon(Icons.add_rounded),
-                      label: const Text('إضافة حيوان'),
+                      label: Text(l10n.animals.addAnimal),
                     ),
                   ),
                 ])

@@ -1,21 +1,22 @@
 import '../../core/storage.dart';
 import '../../core/supabase.dart';
+import '../../l10n/l10n.dart';
 
-const vetRegistrationErrors = {
-  'license_taken': 'رقم الترخيص مسجّل مسبقاً.',
-  'license_expiry_not_future': 'تاريخ انتهاء الترخيص يجب أن يكون في المستقبل.',
-  'missing_fields': 'أكمل جميع الحقول المطلوبة.',
-  'already_registered': 'تم إرسال بيانات الترخيص مسبقاً.',
-  'not_a_vet_account': 'هذا الحساب ليس حساب طبيب بيطري.',
-};
+Map<String, String> get vetRegistrationErrors => {
+      'license_taken': l10n.vetRegistration.errorLicenseTaken,
+      'license_expiry_not_future': l10n.vetRegistration.errorExpiryNotFuture,
+      'missing_fields': l10n.vetRegistration.errorMissingFields,
+      'already_registered': l10n.vetRegistration.errorAlreadyRegistered,
+      'not_a_vet_account': l10n.vetRegistration.errorNotVetAccount,
+    };
 
 const maxLicenseBytes = 10 * 1024 * 1024;
 const licenseExtensions = {'pdf', 'jpg', 'jpeg', 'png'};
 
-/// Returns an Arabic reason when the license file is not accepted.
+/// Returns the reason, in the language in use, when the license file is not accepted.
 String? licenseFileRejection(String extension, int sizeBytes) {
-  if (!licenseExtensions.contains(extension.toLowerCase())) return 'ملف الترخيص يجب أن يكون PDF أو JPG أو PNG.';
-  if (sizeBytes > maxLicenseBytes) return 'حجم ملف الترخيص أكبر من 10 ميجابايت.';
+  if (!licenseExtensions.contains(extension.toLowerCase())) return l10n.vetRegistration.licenseWrongType;
+  if (sizeBytes > maxLicenseBytes) return l10n.vetRegistration.licenseTooBig;
   return null;
 }
 

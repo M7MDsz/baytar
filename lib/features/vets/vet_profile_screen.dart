@@ -5,6 +5,7 @@ import '../../app/theme.dart';
 import '../../core/catalog.dart';
 import '../../core/formatting.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../booking/booking_screen.dart';
 import '../ratings/rating.dart';
 import '../ratings/ratings_repository.dart';
@@ -22,14 +23,14 @@ class VetProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('ملف الطبيب')),
+        appBar: AppBar(title: Text(l10n.vets.profileTitle)),
         body: AsyncView<VetProfile?>(
           load: () => VetsRepository().profile(vetId),
           builder: (context, v, _) {
             if (v == null) {
-              return ListView(children: const [
-                SizedBox(height: 100),
-                EmptyState(icon: Icons.person_off_outlined, message: 'هذا الطبيب غير متاح حالياً.'),
+              return ListView(children: [
+                const SizedBox(height: 100),
+                EmptyState(icon: Icons.person_off_outlined, message: l10n.vets.unavailable),
               ]);
             }
             final text = Theme.of(context).textTheme;
@@ -61,26 +62,26 @@ class VetProfileScreen extends StatelessWidget {
                       ],
                       const SizedBox(height: 14),
                       Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
-                        const StatusPill('ترخيص موثّق من بيطار', tone: Tone.success, icon: Icons.verified),
+                        StatusPill(l10n.vets.licenseVerified, tone: Tone.success, icon: Icons.verified),
                         NextSlotChip(v.nextAvailable),
                       ]),
                     ]),
                   ),
                   InfoCard(children: [
-                    InfoRow('رقم الترخيص', v.licenseNumber),
-                    InfoRow('صالح حتى', formatDate(v.licenseExpiry)),
+                    InfoRow(l10n.vets.licenseNumber, v.licenseNumber),
+                    InfoRow(l10n.vets.validUntil, formatDate(v.licenseExpiry)),
                   ]),
                   AppCard(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      _ChipGroup('التخصصات', [for (final c in v.specialties) label(specialtyLabels, c)]),
+                      _ChipGroup(l10n.vets.specialties, [for (final c in v.specialties) label(specialtyLabels, c)]),
                       const SizedBox(height: 16),
-                      _ChipGroup('الحيوانات', [for (final c in v.animalTypes) label(speciesLabels, c)]),
+                      _ChipGroup(l10n.vets.animals, [for (final c in v.animalTypes) label(speciesLabels, c)]),
                       const SizedBox(height: 16),
-                      _ChipGroup('اللغات', [for (final c in v.languages) label(languageLabels, c)]),
+                      _ChipGroup(l10n.vets.languages, [for (final c in v.languages) label(languageLabels, c)]),
                     ]),
                   ),
                   if ((v.bio ?? '').isNotEmpty) ...[
-                    const SectionTitle('نبذة'),
+                    SectionTitle(l10n.vets.about),
                     AppCard(child: Text(v.bio!, style: text.bodyLarge)),
                   ],
                   if (v.ratingCount > 0) _Reviews(vetId: v.id),
@@ -90,7 +91,7 @@ class VetProfileScreen extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: v.bookable ? () => context.push(bookingPath(v.id, vetName: v.fullName)) : null,
                   icon: const Icon(Icons.event_available),
-                  label: Text(v.bookable ? 'عرض المواعيد والحجز' : 'لا توجد مواعيد متاحة'),
+                  label: Text(v.bookable ? l10n.vets.seeTimesAndBook : l10n.vets.noAvailableTimes),
                 ),
               ]),
             ]);
@@ -113,7 +114,7 @@ class _Reviews extends StatelessWidget {
           if (reviews.isEmpty) return const SizedBox.shrink();
           final text = Theme.of(context).textTheme;
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const SectionTitle('آراء المالكين'),
+            SectionTitle(l10n.vets.ownerReviews),
             for (final r in reviews)
               AppCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

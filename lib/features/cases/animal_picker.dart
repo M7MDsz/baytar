@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../animals/animal.dart';
 
 /// The case form's animal choice. Expanded to the field's width with ellipsized names: sized to its widest
@@ -17,7 +18,7 @@ class AnimalPicker extends StatelessWidget {
         initialValue: value,
         isExpanded: true,
         borderRadius: BorderRadius.circular(16),
-        decoration: InputDecoration(labelText: requiredLabel('الحيوان')),
+        decoration: InputDecoration(labelText: requiredLabel(l10n.cases.animalField)),
         items: [
           for (final a in animals)
             DropdownMenuItem(

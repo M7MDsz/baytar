@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/theme.dart';
 import '../../core/formatting.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../notifications/notification_bell.dart';
 import 'case_form_screen.dart';
 import 'case_record.dart';
@@ -36,12 +37,12 @@ class _CasesScreenState extends State<CasesScreen> {
         const SizedBox(height: 80),
         EmptyState(
           icon: drafts ? Icons.edit_note : Icons.outbox_outlined,
-          message: drafts ? 'لا توجد مسودات.' : 'لم ترسل أي حالة بعد.',
+          message: drafts ? l10n.cases.noDrafts : l10n.cases.noSentCases,
           action: FilledButton.tonalIcon(
             style: tonalButton,
             onPressed: () => _open('/cases/new'),
             icon: const Icon(Icons.add_rounded),
-            label: const Text('حالة جديدة'),
+            label: Text(l10n.cases.newCase),
           ),
         ),
       ]);
@@ -91,14 +92,14 @@ class _CasesScreenState extends State<CasesScreen> {
           _tabsContext = tabsContext;
           return Scaffold(
             appBar: AppBar(
-              title: const Text('حالاتي'),
+              title: Text(l10n.common.tabMyCases),
               actions: const [NotificationBell()],
-              bottom: const PillTabBar(tabs: [Tab(text: 'المسودات'), Tab(text: 'المرسلة')]),
+              bottom: PillTabBar(tabs: [Tab(text: l10n.cases.drafts), Tab(text: l10n.cases.sent)]),
             ),
             floatingActionButton: FloatingActionButton.extended(
               onPressed: () => _open('/cases/new'),
               icon: const Icon(Icons.add),
-              label: const Text('حالة جديدة'),
+              label: Text(l10n.cases.newCase),
             ),
             body: AsyncView<(List<CaseRecord>, List<CaseRecord>)>(
               key: _key,

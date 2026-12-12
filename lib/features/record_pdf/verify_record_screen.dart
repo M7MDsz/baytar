@@ -5,11 +5,17 @@ import '../../app/theme.dart';
 import '../../core/catalog.dart';
 import '../../core/errors.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'record_pdf_repository.dart';
 
-// As on the record itself: «2 ديسمبر 2026» and «5:42 م», not «٢ ديسمبر ٢٠٢٦».
-final _date = DateFormat('d MMMM y', 'ar')..useNativeDigits = false;
-final _time = DateFormat('h:mm a', 'ar')..useNativeDigits = false;
+// As on the record itself: «2 ديسمبر 2026» and «5:42 م», not «٢ ديسمبر ٢٠٢٦». In English "December 2, 2026", "5:42 PM".
+final _arDate = DateFormat('d MMMM y', 'ar')..useNativeDigits = false;
+final _arTime = DateFormat('h:mm a', 'ar')..useNativeDigits = false;
+final _enDate = DateFormat('MMMM d, y', 'en');
+final _enTime = DateFormat('h:mm a', 'en');
+
+DateFormat get _date => l10n.isEnglish ? _enDate : _arDate;
+DateFormat get _time => l10n.isEnglish ? _enTime : _arTime;
 
 /// US-44: anyone holding a Baytar consultation record (a clinic, say) checks its code here, signed in or not. The
 /// answer confirms the record and who approved it when; it shows no medical details and no names of owner or animal.
@@ -42,7 +48,7 @@ class _VerifyRecordScreenState extends State<VerifyRecordScreen> {
   Future<void> _check() async {
     final code = normalizeRecordCode(_code.text);
     if (!looksLikeRecordCode(code)) {
-      setState(() => _error = 'أدخل الرمز كما في السجل، مثل BTR-7KQ4-M9XD.');
+      setState(() => _error = l10n.records.badCode);
       return;
     }
     setState(() {
@@ -76,12 +82,12 @@ class _VerifyRecordScreenState extends State<VerifyRecordScreen> {
     final text = Theme.of(context).textTheme;
     final r = _record;
     return Scaffold(
-      appBar: AppBar(title: const Text('التحقق من سجل')),
+      appBar: AppBar(title: Text(l10n.records.verifyTitle)),
       body: ListView(padding: pagePadding(context), children: [
         AppCard(
           padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('أدخل رمز التحقق المطبوع أسفل سجل الاستشارة.', style: text.bodyMedium!.copyWith(color: Palette.muted)),
+            Text(l10n.records.verifyIntro, style: text.bodyMedium!.copyWith(color: Palette.muted)),
             const SizedBox(height: 12),
             TextField(
               controller: _code,
@@ -89,7 +95,7 @@ class _VerifyRecordScreenState extends State<VerifyRecordScreen> {
               textAlign: TextAlign.center,
               textCapitalization: TextCapitalization.characters,
               style: text.titleMedium!.copyWith(letterSpacing: 2),
-              decoration: const InputDecoration(labelText: 'رمز التحقق', hintText: 'BTR-XXXX-XXXX'),
+              decoration: InputDecoration(labelText: l10n.records.codeField, hintText: 'BTR-XXXX-XXXX'),
               onSubmitted: (_) => _check(),
             ),
             if (_error != null) ...[
@@ -97,14 +103,14 @@ class _VerifyRecordScreenState extends State<VerifyRecordScreen> {
               NoticeBanner(_error!, tone: Tone.danger, icon: Icons.error_outline),
             ],
             const SizedBox(height: 14),
-            BusyButton(busy: _busy, onPressed: _check, icon: Icons.verified_outlined, label: 'تحقّق'),
+            BusyButton(busy: _busy, onPressed: _check, icon: Icons.verified_outlined, label: l10n.records.verify),
           ]),
         ),
         if (_checked && r == null)
-          const Padding(
-            padding: EdgeInsets.only(top: 12),
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
             child: NoticeBanner(
-              'لا يوجد سجل بهذا الرمز في بيطار. تأكد من الرمز، أو اطلب من المالك سجلاً جديداً.',
+              l10n.records.noRecord,
               tone: Tone.danger,
               icon: Icons.gpp_bad_outlined,
             ),
@@ -119,19 +125,22 @@ class _VerifyRecordScreenState extends State<VerifyRecordScreen> {
                 const Icon(Icons.verified_rounded, color: Palette.success, size: 30),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text('سجل موثّق صادر من بيطار',
+                  child: Text(l10n.records.verified,
                       style: text.titleMedium!.copyWith(color: Palette.success, fontWeight: FontWeight.w700)),
                 ),
               ]),
               const SizedBox(height: 12),
-              InfoRow('رقم الحالة', r.caseNumber ?? '—'),
-              InfoRow('تاريخ الاستشارة', _date.format(r.consultationDate.toLocal())),
-              InfoRow('نوع الحيوان', label(speciesLabels, r.species)),
-              InfoRow('الطبيب', r.vetName),
-              InfoRow('رقم الترخيص', r.licenseNumber),
-              InfoRow('اعتمده الطبيب', '${_date.format(r.approvedAt.toLocal())}، ${_time.format(r.approvedAt.toLocal())}'),
+              InfoRow(l10n.records.caseNumber, r.caseNumber ?? '—'),
+              InfoRow(l10n.records.consultationDate, _date.format(r.consultationDate.toLocal())),
+              InfoRow(l10n.records.species, label(speciesLabels, r.species)),
+              InfoRow(l10n.records.vet, r.vetName),
+              InfoRow(l10n.records.licenseNumber, r.licenseNumber),
+              InfoRow(
+                l10n.records.approvedBy,
+                l10n.records.dateAndTime(_date.format(r.approvedAt.toLocal()), _time.format(r.approvedAt.toLocal())),
+              ),
               const SizedBox(height: 8),
-              Text('تأكد أن هذه البيانات تطابق السجل الذي بين يديك.', style: text.bodySmall),
+              Text(l10n.records.matchCheck, style: text.bodySmall),
             ]),
           ),
         ],

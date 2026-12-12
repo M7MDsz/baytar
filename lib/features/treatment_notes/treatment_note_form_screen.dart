@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import '../../core/errors.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../case_summary/summary_card.dart';
 import '../case_summary/summary_review.dart';
 import '../case_summary/summary_review_repository.dart';
@@ -63,9 +64,9 @@ class _TreatmentNoteFormScreenState extends State<TreatmentNoteFormScreen> {
     }
     final confirmed = await confirmDialog(
       context,
-      title: 'إصدار ملاحظة العلاج؟',
-      message: 'تصل الملاحظة إلى المالك باسمك ورقم ترخيصك، ولا يمكن تعديلها بعد إصدارها. أي تصحيح يصدر كملاحظة جديدة.',
-      confirmLabel: 'إصدار الملاحظة',
+      title: l10n.treatmentNotes.confirmTitle,
+      message: l10n.treatmentNotes.confirmMessage,
+      confirmLabel: l10n.treatmentNotes.issue,
     );
     if (!confirmed || !mounted) return;
     setState(() => _busy = true);
@@ -77,7 +78,7 @@ class _TreatmentNoteFormScreenState extends State<TreatmentNoteFormScreen> {
         corrects: widget.corrects,
       );
       if (!mounted) return;
-      showSnack(context, 'صدرت ملاحظة العلاج ووصل إشعار للمالك.');
+      showSnack(context, l10n.treatmentNotes.issued);
       Navigator.pop(context, true);
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e, treatmentNoteErrors), error: true);
@@ -99,28 +100,30 @@ class _TreatmentNoteFormScreenState extends State<TreatmentNoteFormScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.corrects == null ? 'ملاحظة علاج' : 'تصحيح ملاحظة العلاج')),
+      appBar: AppBar(
+        title: Text(widget.corrects == null ? l10n.treatmentNotes.note : l10n.treatmentNotes.correctionTitle),
+      ),
       body: Column(children: [
         Expanded(
           child: ListView(padding: pagePadding(context), children: [
             if (widget.corrects != null)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 8),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
                 child: NoticeBanner(
-                  'تصدر هذه الملاحظة تصحيحاً للسابقة، وتبقى الاثنتان في سجل الاستشارة.',
+                  l10n.treatmentNotes.correctionNotice,
                   icon: Icons.history_rounded,
                 ),
               ),
-            Text('ملخص الحالة، للاطلاع فقط', style: text.titleSmall),
+            Text(l10n.treatmentNotes.summaryHeading, style: text.titleSmall),
             const SizedBox(height: 2),
-            Text('لا يُنسخ منه شيء إلى الملاحظة، ولا يقترح الذكاء الاصطناعي أي دواء.', style: text.bodySmall),
+            Text(l10n.treatmentNotes.summaryNote, style: text.bodySmall),
             FutureBuilder<VetCaseSummary>(
               future: _summary,
               builder: (context, snap) {
                 if (snap.hasError) {
-                  return const Padding(
-                    padding: EdgeInsets.only(top: 8),
-                    child: NoticeBanner('تعذّر عرض الملخص الآن. يمكنك إصدار الملاحظة دونه.', tone: Tone.neutral),
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: NoticeBanner(l10n.treatmentNotes.summaryUnavailable, tone: Tone.neutral),
                   );
                 }
                 final s = snap.data;
@@ -134,24 +137,24 @@ class _TreatmentNoteFormScreenState extends State<TreatmentNoteFormScreen> {
               },
             ),
             SectionCard(
-              title: 'تعليمات العناية',
+              title: l10n.treatmentNotes.careInstructions,
               icon: Icons.checklist_rounded,
               child: TextField(
                 controller: _instructions,
                 minLines: 3,
                 maxLines: 8,
                 maxLength: 2000,
-                decoration: const InputDecoration(hintText: 'مثل: راحة، ماء نظيف، متى تراجع العيادة'),
+                decoration: InputDecoration(hintText: l10n.treatmentNotes.instructionsHint),
               ),
             ),
             SectionCard(
-              title: 'الأدوية',
+              title: l10n.treatmentNotes.medicines,
               icon: Icons.medication_outlined,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 if (_medicines.isEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: Text('لا توجد أدوية. أضف دواءً إن وصفت واحداً.',
+                    child: Text(l10n.treatmentNotes.noMedicines,
                         style: text.bodyMedium!.copyWith(color: Palette.muted)),
                   ),
                 for (var i = 0; i < _medicines.length; i++)
@@ -166,14 +169,14 @@ class _TreatmentNoteFormScreenState extends State<TreatmentNoteFormScreen> {
                   OutlinedButton.icon(
                     onPressed: _addMedicine,
                     icon: const Icon(Icons.add_rounded),
-                    label: const Text('إضافة دواء'),
+                    label: Text(l10n.treatmentNotes.addMedicine),
                   ),
               ]),
             ),
           ]),
         ),
         BottomActionBar(children: [
-          BusyButton(busy: _busy, onPressed: _issue, label: 'إصدار الملاحظة', icon: Icons.send_rounded),
+          BusyButton(busy: _busy, onPressed: _issue, label: l10n.treatmentNotes.issue, icon: Icons.send_rounded),
         ]),
       ]),
     );
@@ -209,7 +212,7 @@ class _MedicineEditorState extends State<_MedicineEditor> {
           decoration: InputDecoration(
             labelText: requiredLabel(label),
             counterText: '',
-            errorText: widget.showErrors && c.text.trim().isEmpty ? 'مطلوب' : null,
+            errorText: widget.showErrors && c.text.trim().isEmpty ? l10n.treatmentNotes.requiredField : null,
           ),
         );
     return Container(
@@ -222,8 +225,17 @@ class _MedicineEditorState extends State<_MedicineEditor> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Expanded(child: Text('الدواء ${widget.index + 1}', style: Theme.of(context).textTheme.titleSmall)),
-          IconButton(tooltip: 'حذف الدواء', onPressed: widget.onRemove, icon: const Icon(Icons.delete_outline_rounded)),
+          Expanded(
+            child: Text(
+              l10n.treatmentNotes.medicineNumber(widget.index + 1),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.treatmentNotes.removeMedicine,
+            onPressed: widget.onRemove,
+            icon: const Icon(Icons.delete_outline_rounded),
+          ),
         ]),
         field(f.name, medicineFieldLabels[0]),
         const SizedBox(height: 8),

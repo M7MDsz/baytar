@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:intl/intl.dart';
 
+import '../../core/formatting.dart';
+import '../../l10n/l10n.dart';
+
 /// US-39: the period the dashboard counts, [from] inclusive to [to] exclusive.
 class DashboardPeriod {
   const DashboardPeriod(this.from, this.to, this.kind);
@@ -23,10 +26,10 @@ class DashboardPeriod {
         PeriodKind.custom,
       );
 
-  /// «14 نوفمبر – 21 نوفمبر 2026», the last day shown being the last one counted.
+  /// «14 نوفمبر – 21 نوفمبر 2026» ("November 14 – November 21, 2026"), the last day shown being the last one counted.
   String get label {
     final last = to.subtract(const Duration(microseconds: 1));
-    return '${DateFormat('d MMMM', 'ar').format(from)} – ${DateFormat('d MMMM y', 'ar').format(last)}';
+    return '${dateFormat('d MMMM', 'MMMM d').format(from)} – ${dateFormat('d MMMM y', 'MMMM d, y').format(last)}';
   }
 }
 
@@ -85,14 +88,14 @@ class DashboardFigures {
 
   /// The service figures, in display order.
   List<(String, String)> get serviceRows => [
-        ('حسابات مالكين جديدة', '$newOwnerAccounts'),
-        ('أطباء تم التحقق منهم', '$verifiedVets'),
-        ('حالات مرسلة', '$submittedCases'),
-        ('استشارات مكتملة', '$completedConsultations'),
-        ('مواعيد ملغاة', '$cancelledAppointments'),
-        ('متوسط تقييم الاستشارات', ratingCount == 0 ? '—' : averageRating.toStringAsFixed(1)),
-        ('عدد التقييمات', '$ratingCount'),
-        ('طلبات تحقق معلّقة الآن', '$pendingVerifications'),
+        (l10n.dashboard.newOwnerAccounts, '$newOwnerAccounts'),
+        (l10n.dashboard.verifiedVets, '$verifiedVets'),
+        (l10n.dashboard.submittedCases, '$submittedCases'),
+        (l10n.dashboard.completedConsultations, '$completedConsultations'),
+        (l10n.dashboard.canceledAppointments, '$cancelledAppointments'),
+        (l10n.dashboard.averageRating, ratingCount == 0 ? '—' : averageRating.toStringAsFixed(1)),
+        (l10n.dashboard.ratingCount, '$ratingCount'),
+        (l10n.dashboard.pendingVerifications, '$pendingVerifications'),
       ];
 
   int get summaryTotal =>
@@ -100,11 +103,11 @@ class DashboardFigures {
 
   /// The AI summaries of the period, each in exactly one group, with its share of all of them (whole percent).
   List<(String, int, int)> get summaryRows => [
-        ('قُبلت كما هي', summariesAccepted, percentOf(summariesAccepted, summaryTotal)),
-        ('عدّلها الطبيب', summariesEdited, percentOf(summariesEdited, summaryTotal)),
-        ('تم تجاهلها', summariesDisregarded, percentOf(summariesDisregarded, summaryTotal)),
-        ('تعذّر إنشاؤها', summariesNotGenerated, percentOf(summariesNotGenerated, summaryTotal)),
-        ('بانتظار المراجعة', summariesAwaiting, percentOf(summariesAwaiting, summaryTotal)),
+        (l10n.dashboard.summaryAccepted, summariesAccepted, percentOf(summariesAccepted, summaryTotal)),
+        (l10n.dashboard.summaryEdited, summariesEdited, percentOf(summariesEdited, summaryTotal)),
+        (l10n.dashboard.summaryDisregarded, summariesDisregarded, percentOf(summariesDisregarded, summaryTotal)),
+        (l10n.dashboard.summaryNotGenerated, summariesNotGenerated, percentOf(summariesNotGenerated, summaryTotal)),
+        (l10n.dashboard.summaryAwaiting, summariesAwaiting, percentOf(summariesAwaiting, summaryTotal)),
       ];
 }
 
@@ -113,15 +116,15 @@ int percentOf(int part, int total) => total == 0 ? 0 : (part * 100 / total).roun
 
 String _cell(String v) => RegExp(r'[",\n]').hasMatch(v) ? '"${v.replaceAll('"', '""')}"' : v;
 
-/// The CSV the administrator downloads: the same figures as the screen, for [period]. UTF-8 with a byte-order mark so
-/// spreadsheet programs show the Arabic correctly.
+/// The CSV the administrator downloads: the same figures as the screen, for [period], in the language in use. UTF-8
+/// with a byte-order mark so spreadsheet programs show the Arabic correctly.
 String dashboardCsv(DashboardFigures f, DashboardPeriod period) {
   final rows = <List<String>>[
-    ['المؤشر', 'العدد', 'النسبة'],
-    ['الفترة', period.label, ''],
+    [l10n.dashboard.csvMetric, l10n.dashboard.csvCount, l10n.dashboard.csvShare],
+    [l10n.dashboard.csvPeriod, period.label, ''],
     for (final (label, value) in f.serviceRows) [label, value, ''],
-    ['ملخصات الذكاء الاصطناعي', '${f.summaryTotal}', f.summaryTotal == 0 ? '0%' : '100%'],
-    for (final (label, count, pct) in f.summaryRows) ['ملخصات $label', '$count', '$pct%'],
+    [l10n.dashboard.aiSummaries, '${f.summaryTotal}', f.summaryTotal == 0 ? '0%' : '100%'],
+    for (final (label, count, pct) in f.summaryRows) [l10n.dashboard.csvSummaryGroup(label), '$count', '$pct%'],
   ];
   return '\u{FEFF}${rows.map((r) => r.map(_cell).join(',')).join('\r\n')}\r\n';
 }

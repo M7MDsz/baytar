@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import '../../core/errors.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'auth_repository.dart';
 import 'auth_validators.dart';
 
@@ -35,7 +36,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _expired = true);
-      showSnack(context, friendlyError(e, {'expired': 'الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزاً جديداً.'}), error: true);
+      showSnack(context, friendlyError(e, {'expired': l10n.auth.codeExpired}), error: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -46,7 +47,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       await _repo.resendSignUpCode(widget.email);
       if (mounted) {
         setState(() => _expired = false);
-        showSnack(context, 'تم إرسال رمز جديد إلى بريدك');
+        showSnack(context, l10n.auth.newCodeSent);
       }
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e), error: true);
@@ -61,7 +62,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('تفعيل الحساب')),
+        appBar: AppBar(title: Text(l10n.auth.activateTitle)),
         body: Form(
           key: _form,
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
@@ -80,7 +81,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'أرسلنا رمزاً من 6 أرقام إلى\n${widget.email}\nالرمز صالح لمدة 10 دقائق.',
+              l10n.auth.codeSentTo(widget.email),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
@@ -94,15 +95,15 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                   textAlign: TextAlign.center,
                   maxLength: 6,
                   style: const TextStyle(fontSize: 26, letterSpacing: 10, fontWeight: FontWeight.w700, color: Palette.ink),
-                  decoration: const InputDecoration(labelText: 'رمز التفعيل'),
+                  decoration: InputDecoration(labelText: l10n.auth.activationCode),
                   validator: validateOtp,
                 ),
                 const SizedBox(height: 12),
-                BusyButton(busy: _busy, onPressed: _verify, label: 'تفعيل'),
+                BusyButton(busy: _busy, onPressed: _verify, label: l10n.auth.activate),
               ]),
             ),
             const SizedBox(height: 12),
-            TextButton(onPressed: _resend, child: Text(_expired ? 'إرسال رمز جديد' : 'لم يصلك الرمز؟ إعادة الإرسال')),
+            TextButton(onPressed: _resend, child: Text(_expired ? l10n.auth.sendNewCode : l10n.auth.didNotGetCode)),
           ]),
         ),
       );

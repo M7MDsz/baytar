@@ -6,6 +6,7 @@ import '../../core/errors.dart';
 import '../../core/navigation.dart';
 import '../../core/supabase.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../consultation/consultation_room_screen.dart';
 
 /// Path of the outcome form (US-20), opened when the veterinarian ends the consultation.
@@ -21,11 +22,17 @@ class VetConsultationScreen extends StatelessWidget {
     final choice = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('مغادرة الاستشارة'),
-        content: const Text('هل انتهت الاستشارة؟ عند الإنهاء يُسجّل وقت الانتهاء وتنتقل لتوثيق النتيجة.'),
+        title: Text(l10n.vetConsultation.leaveTitle),
+        content: Text(l10n.vetConsultation.leaveBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, 'leave'), child: const Text('مغادرة مؤقتة')),
-          FilledButton(onPressed: () => Navigator.pop(context, 'end'), child: const Text('إنهاء الاستشارة')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, 'leave'),
+            child: Text(l10n.vetConsultation.leaveForNow),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, 'end'),
+            child: Text(l10n.vetConsultation.endConsultation),
+          ),
         ],
       ),
     );
@@ -40,7 +47,7 @@ class VetConsultationScreen extends StatelessWidget {
       if (context.mounted) context.pushReplacement(outcomeFormPath(appointmentId));
     } catch (e) {
       if (context.mounted) {
-        showSnack(context, friendlyError(e, {'not_in_progress': 'هذه الاستشارة غير جارية.'}), error: true);
+        showSnack(context, friendlyError(e, {'not_in_progress': l10n.vetConsultation.notInProgress}), error: true);
         _close(context);
       }
     }
@@ -52,7 +59,7 @@ class VetConsultationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ConsultationRoomScreen(
         appointmentId: appointmentId,
-        endLabel: 'إنهاء',
+        endLabel: l10n.vetConsultation.endButton,
         onEnd: _end,
         panelBuilder: (_) => _CasePanel(appointmentId: appointmentId),
       );
@@ -70,7 +77,7 @@ class _CasePanel extends StatelessWidget {
           load: () async =>
               await db.rpc('consultation_case_panel', params: {'p_appointment': appointmentId}) as Map<String, dynamic>?,
           builder: (context, panel, _) {
-            if (panel == null) return const EmptyState(icon: Icons.lock_outline, message: 'لا يمكنك عرض هذه الحالة.');
+            if (panel == null) return EmptyState(icon: Icons.lock_outline, message: l10n.vetConsultation.cannotViewCase);
             final animal = panel['animal'] as Map<String, dynamic>;
             return ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), children: [
               Row(children: [
@@ -85,25 +92,33 @@ class _CasePanel extends StatelessWidget {
               ]),
               const SizedBox(height: 8),
               InfoCard(children: [
-                InfoRow('رقم الحالة', panel['case_number'] as String?),
-                InfoRow('السلالة', animal['breed'] as String?),
-                InfoRow('الجنس', label(sexLabels, animal['sex'] as String?)),
-                InfoRow('العمر', animal['age_years'] == null ? animal['birth_date'] as String? : '${animal['age_years']} سنة'),
-                InfoRow('الوزن', animal['weight_kg'] == null ? null : '${animal['weight_kg']} كجم'),
-                InfoRow('حالات معروفة', animal['conditions'] as String?),
-                InfoRow('الحساسية', animal['allergies'] as String?),
+                InfoRow(l10n.vetConsultation.caseNumber, panel['case_number'] as String?),
+                InfoRow(l10n.vetConsultation.breed, animal['breed'] as String?),
+                InfoRow(l10n.vetConsultation.sex, label(sexLabels, animal['sex'] as String?)),
+                InfoRow(
+                  l10n.vetConsultation.age,
+                  animal['age_years'] == null
+                      ? animal['birth_date'] as String?
+                      : l10n.vetConsultation.ageYears(animal['age_years']),
+                ),
+                InfoRow(
+                  l10n.vetConsultation.weight,
+                  animal['weight_kg'] == null ? null : l10n.vetConsultation.weightKg(animal['weight_kg']),
+                ),
+                InfoRow(l10n.vetConsultation.knownConditions, animal['conditions'] as String?),
+                InfoRow(l10n.vetConsultation.allergies, animal['allergies'] as String?),
               ]),
-              const SectionTitle('وصف المالك'),
+              SectionTitle(l10n.vetConsultation.ownerDescription),
               AppCard(
                 child: Text(
-                  (panel['description'] as String?) ?? 'لا يوجد وصف مكتوب.',
+                  (panel['description'] as String?) ?? l10n.vetConsultation.noDescription,
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
               ),
               if (panel['has_voice'] == true)
-                const Padding(
-                  padding: EdgeInsets.only(top: 8),
-                  child: NoticeBanner('أرفق المالك وصفاً صوتياً (متاح في صفحة الحالة).', icon: Icons.graphic_eq_rounded),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: NoticeBanner(l10n.vetConsultation.hasVoiceDescription, icon: Icons.graphic_eq_rounded),
                 ),
             ]);
           },

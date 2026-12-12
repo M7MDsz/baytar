@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import '../../core/errors.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'dashboard_figures.dart';
 import 'dashboard_repository.dart';
 
@@ -39,8 +40,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       firstDate: DateTime(2026, 1, 1),
       lastDate: now,
       initialDateRange: DateTimeRange(start: now.subtract(const Duration(days: 13)), end: now),
-      helpText: 'اختر الفترة',
-      saveText: 'عرض',
+      helpText: l10n.dashboard.chooseRange,
+      saveText: l10n.dashboard.show,
     );
     if (range != null) _choose(DashboardPeriod.days(range.start, range.end));
   }
@@ -52,7 +53,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         bytes: Uint8List.fromList(dashboardCsvBytes(f, _period)),
         mimeType: 'text/csv',
       );
-      if (mounted && saved != null) showSnack(context, 'تم حفظ ملف CSV بالأرقام نفسها.');
+      if (mounted && saved != null) showSnack(context, l10n.dashboard.csvSaved);
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e), error: true);
     }
@@ -60,7 +61,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('لوحة المتابعة')),
+        appBar: AppBar(title: Text(l10n.dashboard.title)),
         body: FutureBuilder<DashboardFigures>(
           future: _figures,
           builder: (context, snap) {
@@ -68,18 +69,18 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             return ListView(padding: pagePadding(context), children: [
               Wrap(spacing: 8, runSpacing: 8, children: [
                 ChoiceChip(
-                  label: const Text('آخر ٧ أيام'),
+                  label: Text(l10n.dashboard.last7Days),
                   selected: _period.kind == PeriodKind.week,
                   onSelected: (_) => _choose(DashboardPeriod.lastDays(7)),
                 ),
                 ChoiceChip(
-                  label: const Text('آخر ٣٠ يوماً'),
+                  label: Text(l10n.dashboard.last30Days),
                   selected: _period.kind == PeriodKind.month,
                   onSelected: (_) => _choose(DashboardPeriod.lastDays(30)),
                 ),
                 ChoiceChip(
                   avatar: const Icon(Icons.date_range_rounded, size: 18),
-                  label: const Text('فترة محددة'),
+                  label: Text(l10n.dashboard.customRange),
                   selected: _period.kind == PeriodKind.custom,
                   onSelected: (_) => _pickRange(),
                 ),
@@ -92,7 +93,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   child: EmptyState(
                     icon: Icons.cloud_off_rounded,
                     message: friendlyError(snap.error!, dashboardErrors),
-                    action: OutlinedButton(onPressed: () => _choose(_period), child: const Text('إعادة المحاولة')),
+                    action: OutlinedButton(onPressed: () => _choose(_period), child: Text(l10n.common.retry)),
                   ),
                 )
               else if (f == null || snap.connectionState != ConnectionState.done)
@@ -107,7 +108,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   List<Widget> _figuresView(BuildContext context, DashboardFigures f) {
     final text = Theme.of(context).textTheme;
     return [
-      const SectionTitle('الخدمة'),
+      SectionTitle(l10n.dashboard.service),
       LayoutBuilder(
         builder: (context, c) {
           final columns = c.maxWidth >= 560 ? 4 : 2;
@@ -117,11 +118,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           ]);
         },
       ),
-      const SectionTitle('ملخصات الذكاء الاصطناعي'),
+      SectionTitle(l10n.dashboard.aiSummaries),
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(
-            f.summaryTotal == 0 ? 'لا توجد ملخصات في هذه الفترة.' : 'من ${arabicDigits(f.summaryTotal)} ملخصاً لحالات هذه الفترة',
+            f.summaryTotal == 0
+                ? l10n.dashboard.noSummaries
+                : l10n.dashboard.summariesOutOf(f.summaryTotal, localDigits(f.summaryTotal)),
             style: text.bodySmall,
           ),
           for (final (label, count, pct) in f.summaryRows) _Share(label: label, count: count, percent: pct),
@@ -131,11 +134,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       OutlinedButton.icon(
         onPressed: () => _export(f),
         icon: const Icon(Icons.download_rounded),
-        label: const Text('تنزيل الأرقام (CSV)'),
+        label: Text(l10n.dashboard.download),
       ),
       const SizedBox(height: 8),
-      Text('أرقام إجمالية فقط، دون أسماء أو بيانات تواصل أو أوصاف حالات.',
-          textAlign: TextAlign.center, style: text.bodySmall),
+      Text(l10n.dashboard.totalsOnly, textAlign: TextAlign.center, style: text.bodySmall),
     ];
   }
 }
@@ -153,7 +155,7 @@ class _Figure extends StatelessWidget {
       margin: EdgeInsets.zero,
       padding: const EdgeInsets.all(14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(arabicDigits(value), style: text.headlineSmall!.copyWith(color: Palette.ink, fontWeight: FontWeight.w700)),
+        Text(localDigits(value), style: text.headlineSmall!.copyWith(color: Palette.ink, fontWeight: FontWeight.w700)),
         const SizedBox(height: 2),
         Text(label, style: text.bodySmall, maxLines: 2),
       ]),
@@ -176,7 +178,7 @@ class _Share extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(child: Text(label, style: text.bodyMedium)),
-          Text('${arabicDigits(count)} · ${arabicDigits(percent)}٪', style: text.titleSmall),
+          Text(l10n.dashboard.countAndPercent(localDigits(count), localDigits(percent)), style: text.titleSmall),
         ]),
         const SizedBox(height: 6),
         ClipRRect(

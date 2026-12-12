@@ -1,4 +1,5 @@
 import '../../core/catalog.dart';
+import '../../l10n/l10n.dart';
 
 class Animal {
   const Animal({
@@ -32,16 +33,21 @@ class Animal {
 
   /// Age in years from the date of birth when known, otherwise the entered age.
   /// «سنة واحدة»، «سنتان»، «3 سنوات»، «12 سنة»، «1.5 سنة»؛ under a year in months (QA: «3 سنة» read wrong).
+  /// In English: "1 year", "3 years", "1.5 years", "5 months".
   String get ageLabel {
     if (birthDate != null) {
       final days = DateTime.now().difference(birthDate!).inDays;
-      if (days < 365) return arabicMonths((days / 30).floor());
-      return arabicYears((days / 365).floor());
+      if (days < 365) return _months((days / 30).floor());
+      return _years((days / 365).floor());
     }
     if (ageYears == null) return '';
     final a = ageYears!;
-    return a == a.roundToDouble() ? arabicYears(a.toInt()) : '$a سنة';
+    return a == a.roundToDouble() ? _years(a.toInt()) : l10n.animals.fractionalYears(a);
   }
+
+  static String _years(int n) => l10n.isEnglish ? l10n.animals.englishYears(n) : arabicYears(n);
+
+  static String _months(int n) => l10n.isEnglish ? l10n.animals.englishMonths(n) : arabicMonths(n);
 
   factory Animal.fromMap(Map<String, dynamic> m) => Animal(
         id: m['id'] as String,

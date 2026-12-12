@@ -8,14 +8,15 @@ import '../../core/navigation.dart';
 import '../../core/storage.dart';
 import '../../core/supabase.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'pending_vet.dart';
 import 'pending_vets_screen.dart';
 
-const _decisionErrors = {
-  'reason_required': 'اكتب سبب الرفض.',
-  'not_pending': 'تم البت في هذا الطلب مسبقاً.',
-  'forbidden': 'هذه الصفحة للمشرفين فقط.',
-};
+Map<String, String> get _decisionErrors => {
+      'reason_required': l10n.admin.errorReasonRequired,
+      'not_pending': l10n.admin.errorNotPending,
+      'forbidden': l10n.admin.errorForbidden,
+    };
 
 /// US-32: the entered details, the license file, and Approve / Reject (with a written reason).
 class VetReviewScreen extends StatefulWidget {
@@ -36,14 +37,19 @@ class _VetReviewScreenState extends State<VetReviewScreen> {
       reason = await showDialog<String>(context: context, builder: (_) => const _ReasonDialog());
       if (reason == null) return;
     } else {
-      final ok = await confirmDialog(context, title: 'قبول الطبيب', message: 'سيظهر الطبيب للملاك ويمكنه نشر المواعيد.', confirmLabel: 'قبول');
+      final ok = await confirmDialog(
+        context,
+        title: l10n.admin.approveTitle,
+        message: l10n.admin.approveMessage,
+        confirmLabel: l10n.admin.approve,
+      );
       if (!ok) return;
     }
     setState(() => _busy = true);
     try {
       await db.rpc('decide_vet', params: {'p_vet': widget.vetId, 'p_approve': approve, 'p_reason': reason});
       if (!mounted) return;
-      showSnack(context, approve ? 'تم توثيق الطبيب' : 'تم رفض الطلب وإشعار الطبيب');
+      showSnack(context, approve ? l10n.admin.approved : l10n.admin.rejected);
       context.leave('/admin/vets');
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e, _decisionErrors), error: true);
@@ -59,11 +65,11 @@ class _VetReviewScreenState extends State<VetReviewScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('مراجعة الترخيص')),
+        appBar: AppBar(title: Text(l10n.admin.reviewTitle)),
         body: AsyncView<PendingVet?>(
           load: () async => (await loadPendingVets()).where((v) => v.id == widget.vetId).firstOrNull,
           builder: (context, v, _) {
-            if (v == null) return const EmptyState(icon: Icons.task_alt, message: 'هذا الطلب لم يعد بانتظار التحقق.');
+            if (v == null) return EmptyState(icon: Icons.task_alt, message: l10n.admin.noLongerPending);
             final isImage = !v.licensePath.toLowerCase().endsWith('.pdf');
             final error = Theme.of(context).colorScheme.error;
             return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
@@ -82,17 +88,17 @@ class _VetReviewScreenState extends State<VetReviewScreen> {
                 ]),
               ),
               InfoCard(children: [
-                InfoRow('الاسم', v.fullName),
-                InfoRow('البريد', wrappableEmail(v.email)),
-                InfoRow('الجوال', v.mobile),
-                InfoRow('رقم الترخيص', v.licenseNumber),
-                InfoRow('ينتهي في', formatDate(v.licenseExpiry)),
-                InfoRow('التخصصات', labelList(specialtyLabels, v.specialties)),
-                InfoRow('الحيوانات', labelList(speciesLabels, v.animalTypes)),
-                InfoRow('اللغات', labelList(languageLabels, v.languages)),
-                InfoRow('نبذة', v.bio),
+                InfoRow(l10n.admin.name, v.fullName),
+                InfoRow(l10n.admin.email, wrappableEmail(v.email)),
+                InfoRow(l10n.admin.mobile, v.mobile),
+                InfoRow(l10n.admin.licenseNumber, v.licenseNumber),
+                InfoRow(l10n.admin.expiresOn, formatDate(v.licenseExpiry)),
+                InfoRow(l10n.admin.specialties, labelList(specialtyLabels, v.specialties)),
+                InfoRow(l10n.admin.animals, labelList(speciesLabels, v.animalTypes)),
+                InfoRow(l10n.admin.languages, labelList(languageLabels, v.languages)),
+                InfoRow(l10n.admin.bio, v.bio),
               ]),
-              const SectionTitle('ملف الترخيص'),
+              SectionTitle(l10n.admin.licenseFile),
               if (isImage)
                 AppCard(
                   padding: const EdgeInsets.all(8),
@@ -108,10 +114,15 @@ class _VetReviewScreenState extends State<VetReviewScreen> {
                   style: tonalButton,
                   onPressed: () => _openLicense(v),
                   icon: const Icon(Icons.picture_as_pdf_outlined),
-                  label: const Text('فتح ملف PDF'),
+                  label: Text(l10n.admin.openPdf),
                 ),
               const SizedBox(height: 24),
-              BusyButton(busy: _busy, onPressed: () => _decide(approve: true), label: 'قبول وتوثيق', icon: Icons.verified_rounded),
+              BusyButton(
+                busy: _busy,
+                onPressed: () => _decide(approve: true),
+                label: l10n.admin.approveAndVerify,
+                icon: Icons.verified_rounded,
+              ),
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: _busy ? null : () => _decide(approve: false),
@@ -119,7 +130,7 @@ class _VetReviewScreenState extends State<VetReviewScreen> {
                   foregroundColor: error,
                   side: BorderSide(color: error.withValues(alpha: 0.4), width: 1.2),
                 ),
-                child: const Text('رفض'),
+                child: Text(l10n.admin.reject),
               ),
             ]);
           },
@@ -146,15 +157,15 @@ class _ReasonDialogState extends State<_ReasonDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('سبب الرفض'),
+        title: Text(l10n.admin.rejectionReason),
         content: TextField(
           controller: _reason,
           minLines: 2,
           maxLines: 5,
-          decoration: InputDecoration(hintText: 'مثال: صورة الترخيص غير واضحة', errorText: _error),
+          decoration: InputDecoration(hintText: l10n.admin.rejectionHint, errorText: _error),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('تراجع')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.common.undo)),
           FilledButton(
             onPressed: () {
               if (_reason.text.trim().isEmpty) {
@@ -163,7 +174,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
               }
               Navigator.pop(context, _reason.text.trim());
             },
-            child: const Text('رفض'),
+            child: Text(l10n.admin.reject),
           ),
         ],
       );

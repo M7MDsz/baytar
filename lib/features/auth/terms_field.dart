@@ -1,20 +1,16 @@
 import 'package:flutter/material.dart';
 
-const termsOfUse = '''
-باستخدامك تطبيق بيطار فإنك توافق على ما يلي:
-• بيطار منصة استشارات بيطرية عن بُعد، ولا تغني عن زيارة العيادة في الحالات الطارئة.
-• تلتزم بإدخال معلومات صحيحة عن حيوانك وحالته.
-• يقدّم الاستشارات أطباء بيطريون تحقق بيطار من تراخيصهم.
-• يمكنك إلغاء الموعد أو تغييره قبل موعده بـ 12 ساعة على الأقل.
-• لا يجوز استخدام التطبيق لأي غرض مخالف للأنظمة.
-''';
+import '../../l10n/l10n.dart';
+
+/// The terms of use, in the language in use.
+String get termsOfUse => l10n.auth.termsOfUse;
 
 /// Required "I accept the terms of use" checkbox (US-29, US-31).
 class TermsField extends FormField<bool> {
   TermsField({super.key, required ValueChanged<bool> onChanged})
       : super(
           initialValue: false,
-          validator: (v) => v == true ? null : 'يجب الموافقة على شروط الاستخدام',
+          validator: (v) => v == true ? null : l10n.auth.mustAcceptTerms,
           builder: (field) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
@@ -25,18 +21,18 @@ class TermsField extends FormField<bool> {
                 onChanged(v ?? false);
               },
               title: Wrap(children: [
-                const Text('أوافق على '),
+                Text(l10n.auth.iAgreeTo),
                 GestureDetector(
                   onTap: () => showDialog<void>(
                     context: field.context,
                     builder: (context) => AlertDialog(
-                      title: const Text('شروط الاستخدام'),
-                      content: const SingleChildScrollView(child: Text(termsOfUse)),
-                      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('إغلاق'))],
+                      title: Text(l10n.auth.termsTitle),
+                      content: SingleChildScrollView(child: Text(termsOfUse)),
+                      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.auth.close))],
                     ),
                   ),
                   child: Text(
-                    'شروط الاستخدام',
+                    l10n.auth.termsLink,
                     style: TextStyle(
                       color: Theme.of(field.context).colorScheme.primary,
                       fontWeight: FontWeight.w700,

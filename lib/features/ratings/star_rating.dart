@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 
 /// US-38: five stars to tap. [value] is 0 before a choice.
 class StarRatingInput extends StatelessWidget {
@@ -15,7 +16,7 @@ class StarRatingInput extends StatelessWidget {
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         for (var i = 1; i <= 5; i++)
           IconButton(
-            tooltip: '${arabicDigits(i)} من ٥',
+            tooltip: l10n.ratings.starTooltip(i, localDigits(i)),
             iconSize: size,
             padding: const EdgeInsets.all(2),
             onPressed: () => onChanged(i),
@@ -41,7 +42,7 @@ class StarRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: '${arabicDigits(stars)} من ٥ نجوم',
+        label: l10n.ratings.starsOutOfFive(localDigits(stars)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           for (var i = 1; i <= 5; i++)
             Icon(i <= stars ? Icons.star_rounded : Icons.star_outline_rounded,

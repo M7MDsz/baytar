@@ -1,3 +1,5 @@
+import '../../l10n/l10n.dart';
+
 /// US-43 Mark a No-Show: how long after the start someone who joined can report that the other side never did.
 /// The server uses the same number (no_show_after()).
 const noShowAfter = Duration(minutes: 15);
@@ -36,10 +38,10 @@ DateTime? noShowOpensAt({
 }
 
 /// The codes `report_no_show` raises, in the app's words.
-const noShowErrors = {
-  'appointment_not_found': 'لم نجد هذه الاستشارة.',
-  'not_booked': 'هذه الاستشارة أُغلقت بالفعل.',
-  'too_early_for_no_show': 'يمكنك الإبلاغ بعد مرور ١٥ دقيقة على بداية الموعد.',
-  'join_first': 'انضم إلى الاستشارة أولاً، ثم انتظر ١٥ دقيقة.',
-  'other_side_joined': 'انضم الطرف الآخر إلى الاستشارة، فلا يمكن تسجيلها كغياب.',
-};
+Map<String, String> get noShowErrors => {
+      'appointment_not_found': l10n.noShow.appointmentNotFound,
+      'not_booked': l10n.noShow.notBooked,
+      'too_early_for_no_show': l10n.noShow.tooEarly,
+      'join_first': l10n.noShow.joinFirst,
+      'other_side_joined': l10n.noShow.otherSideJoined,
+    };

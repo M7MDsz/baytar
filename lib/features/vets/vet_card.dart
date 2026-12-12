@@ -5,6 +5,7 @@ import '../../app/theme.dart';
 import '../../core/catalog.dart';
 import '../../core/formatting.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'vet_summary.dart';
 
 /// Hero tag shared by the vet's avatar in the list and on the profile.
@@ -26,9 +27,9 @@ class VerifiedName extends StatelessWidget {
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
             child: Tooltip(
-              message: 'موثّق',
+              message: l10n.vets.verified,
               child: Semantics(
-                label: 'موثّق',
+                label: l10n.vets.verified,
                 child: const Icon(Icons.verified_rounded, size: 18, color: Palette.success),
               ),
             ),
@@ -59,7 +60,7 @@ class NextSlotChip extends StatelessWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            free ? 'أقرب موعد: ${formatDayTime(nextAvailable!)}' : 'لا توجد مواعيد متاحة',
+            free ? l10n.vets.nextAvailable(formatDayTime(nextAvailable!)) : l10n.vets.noAvailableTimes,
             style: Theme.of(context).textTheme.labelMedium!.copyWith(
                   color: free ? Palette.success : Palette.muted,
                   fontWeight: FontWeight.w600,
