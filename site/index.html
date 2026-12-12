@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="بيطار: استشارات بيطرية عن بُعد. جرّب التطبيق كمالك حيوان أو طبيب بيطري أو مشرف.">
+  <meta name="theme-color" content="#F8F6F1">
+  <title>بيطار · Baytar</title>
+  <link rel="icon" type="image/png" href="app/favicon.png">
+  <link rel="stylesheet" href="site.css">
+  <!-- Filled in by build_site.py: the demo accounts shown on this page, and the APK link. -->
+  <script id="demo-accounts" type="application/json">{{DEMO_ACCOUNTS}}</script>
+  <script id="site-config" type="application/json">{{SITE_CONFIG}}</script>
+</head>
+<body>
+  <main class="stage">
+    <section class="panel" aria-labelledby="title">
+      <header class="brand">
+        <img class="mark" src="app/assets/assets/logo/baytar-mark.png" alt="" width="40" height="40">
+        <span class="wordmark" data-t="brand">بيطار</span>
+        <a class="lang-toggle" href="?lang=en" data-lang-toggle lang="en">English</a>
+      </header>
+
+      <h1 id="title" data-t="title">استشارات بيطرية عن بُعد</h1>
+      <p class="lead" data-t="lead">يصف مالك الحيوان الحالة بالكتابة أو الصوت أو الصور، ويحجز طبيباً بيطرياً مرخّصاً ويقابله بالفيديو. الطبيب يراجع الحالة ويوثّق النتيجة، والمشرف يتحقق من التراخيص.</p>
+
+      <ol class="howto">
+        <li data-t="how1">اختر دوراً لتفتح التطبيق وقد سجّلت الدخول به.</li>
+        <li data-t="how2">أو سجّل الدخول بنفسك بالحسابات أدناه. يشاركها كل الزوار، فقد تجد بياناتها تغيّرت.</li>
+      </ol>
+
+      <div class="roles" role="group" aria-labelledby="title">
+        <a class="role" data-role="owner" href="app/?lang=ar&amp;demo=owner#/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="9" r="1.9"/><circle cx="10" cy="5.3" r="1.9"/><circle cx="14" cy="5.3" r="1.9"/><circle cx="17.5" cy="9" r="1.9"/><path d="M12 11c-2.6 0-5.2 3.1-5.2 5.6 0 1.6 1.2 2.4 2.6 2.4 1 0 1.6-.5 2.6-.5s1.6.5 2.6.5c1.4 0 2.6-.8 2.6-2.4C17.2 14.1 14.6 11 12 11z"/></svg>
+          <span class="role-text"><span class="role-name" data-t="owner">جرّب كمالك حيوان</span><span class="role-email" data-email="owner"></span></span>
+        </a>
+        <a class="role" data-role="vet" href="app/?lang=ar&amp;demo=vet#/">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="line"><path d="M5 3v5a4 4 0 0 0 8 0V3"/><path d="M9 12v2.5a5 5 0 0 0 10 0V13"/><circle cx="19" cy="11" r="2"/></svg>
+          <span class="role-text"><span class="role-name" data-t="vet">جرّب كطبيب بيطري</span><span class="role-email" data-email="vet"></span></span>
+        </a>
+        <a class="role" data-role="admin" href="app/?lang=ar&amp;demo=admin#/">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="line"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span class="role-text"><span class="role-name" data-t="admin">جرّب كمشرف</span><span class="role-email" data-email="admin"></span></span>
+        </a>
+      </div>
+
+      <p class="password" data-password-row>
+        <span data-t="password">كلمة المرور للحسابات الثلاثة:</span>
+        <code dir="ltr" data-password></code>
+        <button type="button" class="copy" data-copy data-t="copy">نسخ</button>
+      </p>
+      <a class="plain-open" href="app/?lang=ar#/sign-in" data-plain-open data-t="plain">افتح التطبيق دون تسجيل الدخول</a>
+
+      <section class="apk" data-apk aria-labelledby="apk-title">
+        <div>
+          <h2 id="apk-title" data-t="apkTitle">تطبيق أندرويد</h2>
+          <p class="meta" data-apk-meta></p>
+          <p class="note" data-t="apkNote">يطلب الهاتف أول مرة السماح بالتثبيت من هذا المصدر.</p>
+        </div>
+        <a class="download" href="#" data-apk-link download>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="line"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span data-t="apkButton">تنزيل APK</span>
+        </a>
+      </section>
+
+      <footer class="foot">
+        <span data-t="foot">مشروع فريق في مقرر SWE 444، جامعة الملك سعود</span>
+        <a href="https://github.com/M7MDsz/baytar" data-t="code">الكود على GitHub</a>
+      </footer>
+    </section>
+
+    <div class="phone-wrap" aria-hidden="false">
+      <div class="phone" data-phone>
+        <iframe title="بيطار" data-frame allow="camera; microphone; autoplay; clipboard-write"></iframe>
+      </div>
+    </div>
+  </main>
+  <script src="site.js"></script>
+</body>
+</html>
