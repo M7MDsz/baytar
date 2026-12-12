@@ -5,6 +5,7 @@ import '../../core/errors.dart';
 import '../../core/supabase.dart';
 import '../../core/widgets.dart';
 import '../../l10n/l10n.dart';
+import '../vet_appointments/vet_appointments_screen.dart';
 
 Map<String, String> get _outcomeErrors => {
       'not_responsible_vet': l10n.outcomes.errorNotResponsibleVet,
@@ -33,6 +34,7 @@ class _OutcomeFormScreenState extends State<OutcomeFormScreen> {
   bool _approved = false;
   bool _busy = false;
   bool _final = false;
+  String? _caseId;
   Object? _loadError;
 
   @override
@@ -46,6 +48,8 @@ class _OutcomeFormScreenState extends State<OutcomeFormScreen> {
   Future<void> _load() async {
     try {
       final row = await db.from('consultation_outcomes').select().eq('appointment_id', widget.appointmentId).maybeSingle();
+      final appointment = await db.from('appointments').select('case_id').eq('id', widget.appointmentId).maybeSingle();
+      _caseId = appointment?['case_id'] as String?;
       if (row != null) {
         _findings.text = row['findings'] as String;
         _guidance.text = row['guidance'] as String;
@@ -90,7 +94,9 @@ class _OutcomeFormScreenState extends State<OutcomeFormScreen> {
       });
       if (!mounted) return;
       showSnack(context, approve ? l10n.outcomes.approved : l10n.outcomes.draftSaved);
-      if (approve) context.go('/vet/appointments');
+      // The approved outcome belongs to the case: open its page, freshly loaded. Its back button leads to the
+      // appointments, where the Past tab keeps the case one tap away.
+      if (approve) context.go(_caseId == null ? '/vet/appointments' : vetCasePath(_caseId!));
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e, _outcomeErrors), error: true);
     } finally {
