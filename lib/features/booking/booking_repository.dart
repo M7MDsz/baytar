@@ -1,16 +1,17 @@
 import '../../core/formatting.dart';
 import '../../core/supabase.dart';
+import '../../l10n/l10n.dart';
 import 'owner_appointment.dart';
 
 typedef FreeSlot = ({String id, DateTime startsAt});
 typedef BookableCase = ({String id, String? caseNumber, String animalName});
 
-const bookingErrors = {
-  'slot_unavailable': 'لم يعد هذا الموعد متاحاً. اختر موعداً آخر.',
-  'case_not_submitted': 'يجب إرسال الحالة قبل حجز موعد لها.',
-  'case_already_booked': 'لهذه الحالة موعد محجوز بالفعل.',
-  'case_not_found': 'لم يتم العثور على الحالة.',
-};
+Map<String, String> get bookingErrors => {
+      'slot_unavailable': l10n.booking.slotUnavailable,
+      'case_not_submitted': l10n.booking.caseNotSubmitted,
+      'case_already_booked': l10n.booking.caseAlreadyBooked,
+      'case_not_found': l10n.booking.caseNotFound,
+    };
 
 class BookingRepository {
   Future<List<FreeSlot>> freeSlots(String vetId) async {

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'auth_repository.dart';
 import 'auth_validators.dart';
 
@@ -33,6 +34,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   bool _sent = false;
   bool _busy = false;
   bool _hidden = true;
+
+  /// The [resetRefusals] key of the last refusal; its text is read on every build so it follows the language.
   String? _error;
   int _wait = 0;
   Timer? _ticker;
@@ -66,7 +69,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         setState(() => _sent = true);
         _startCountdown(e.retryAfter ?? resendAfter);
       } else {
-        setState(() => _error = resetRefusals[e.reason]);
+        setState(() => _error = e.reason);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -81,7 +84,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       await _repo.resetPassword(email: _email.text, code: _code.text, newPassword: _password.text);
       if (mounted) context.pop(_email.text.trim().toLowerCase());
     } on ResetRefused catch (e) {
-      if (mounted) setState(() => _error = resetRefusals[e.reason]);
+      if (mounted) setState(() => _error = e.reason);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -110,15 +113,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final email = _email.text.trim().toLowerCase();
+    final error = _error == null ? null : resetRefusals[_error];
     return Scaffold(
-      appBar: AppBar(title: const Text('نسيت كلمة المرور')),
+      appBar: AppBar(title: Text(l10n.auth.resetTitle)),
       body: Form(
         key: _form,
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
           Center(child: _Medallion(_sent ? Icons.mark_email_read_outlined : Icons.lock_reset)),
           const SizedBox(height: 16),
           Text(
-            _sent ? 'أدخل الرمز وكلمة المرور الجديدة' : 'أعد تعيين كلمة المرور برمز يصل إلى بريدك',
+            _sent ? l10n.auth.resetCodeStep : l10n.auth.resetIntro,
             textAlign: TextAlign.center,
             style: text.titleMedium!.copyWith(fontWeight: FontWeight.w700),
           ),
@@ -131,13 +135,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   textDirection: TextDirection.ltr,
-                  decoration: const InputDecoration(labelText: 'البريد الإلكتروني', prefixIcon: Icon(Icons.mail_outline)),
+                  decoration: InputDecoration(labelText: l10n.auth.email, prefixIcon: const Icon(Icons.mail_outline)),
                   validator: validateEmail,
                   onFieldSubmitted: (_) => _send(),
                 )
               else ...[
                 NoticeBanner(
-                  'إن كان $email مسجلاً في بيطار فقد أرسلنا إليه رمزاً من 6 أرقام. الرمز صالح لمدة 10 دقائق ولمرة واحدة.',
+                  l10n.auth.resetCodeSent(email),
                   icon: Icons.mark_email_unread_outlined,
                 ),
                 const SizedBox(height: 14),
@@ -148,7 +152,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   textDirection: TextDirection.ltr,
                   textAlign: TextAlign.center,
                   style: text.titleLarge!.copyWith(letterSpacing: 8),
-                  decoration: const InputDecoration(labelText: 'الرمز المكوّن من 6 أرقام', counterText: ''),
+                  decoration: InputDecoration(labelText: l10n.auth.sixDigitCode, counterText: ''),
                   validator: validateOtp,
                 ),
                 const SizedBox(height: 14),
@@ -157,11 +161,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   obscureText: _hidden,
                   textDirection: TextDirection.ltr,
                   decoration: InputDecoration(
-                    labelText: 'كلمة المرور الجديدة',
-                    helperText: '8 أحرف على الأقل تجمع بين حروف وأرقام',
+                    labelText: l10n.auth.newPassword,
+                    helperText: l10n.auth.newPasswordHelper,
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
-                      tooltip: _hidden ? 'إظهار' : 'إخفاء',
+                      tooltip: _hidden ? l10n.auth.showPassword : l10n.auth.hidePassword,
                       onPressed: () => setState(() => _hidden = !_hidden),
                       icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),
                     ),
@@ -173,30 +177,33 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   controller: _confirm,
                   obscureText: _hidden,
                   textDirection: TextDirection.ltr,
-                  decoration: const InputDecoration(labelText: 'تأكيد كلمة المرور', prefixIcon: Icon(Icons.lock_outline)),
+                  decoration: InputDecoration(
+                    labelText: l10n.auth.confirmPassword,
+                    prefixIcon: const Icon(Icons.lock_outline),
+                  ),
                   validator: (v) => validatePasswordMatch(_password.text, v),
                   onFieldSubmitted: (_) => _change(),
                 ),
               ],
-              if (_error != null) ...[
+              if (error != null) ...[
                 const SizedBox(height: 14),
-                NoticeBanner(_error!, tone: Tone.danger, icon: Icons.error_outline),
+                NoticeBanner(error, tone: Tone.danger, icon: Icons.error_outline),
               ],
               const SizedBox(height: 20),
               BusyButton(
                 busy: _busy,
                 onPressed: _sent ? _change : _send,
-                label: _sent ? 'تغيير كلمة المرور' : 'إرسال الرمز',
+                label: _sent ? l10n.auth.changePassword : l10n.auth.sendCode,
               ),
               if (_sent)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   // Wraps on narrow screens instead of overflowing.
                   child: Wrap(alignment: WrapAlignment.spaceBetween, children: [
-                    TextButton(onPressed: _busy ? null : _changeEmail, child: const Text('تغيير البريد')),
+                    TextButton(onPressed: _busy ? null : _changeEmail, child: Text(l10n.auth.changeEmail)),
                     TextButton(
                       onPressed: _busy || _wait > 0 ? null : _send,
-                      child: Text(_wait > 0 ? 'إعادة الإرسال بعد $_wait ث' : 'إعادة إرسال الرمز'),
+                      child: Text(_wait > 0 ? l10n.auth.resendIn(_wait) : l10n.auth.resendCode),
                     ),
                   ]),
                 ),

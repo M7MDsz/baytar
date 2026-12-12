@@ -10,7 +10,7 @@ final vetAppointmentsFeature = Feature(
     HomeTab(
       roles: {UserRole.vet},
       order: 10,
-      label: 'مواعيدي',
+      label: (s) => s.common.tabMyAppointments,
       icon: Icons.event_note,
       path: '/vet/appointments',
       builder: (_) => const VetAppointmentsScreen(),

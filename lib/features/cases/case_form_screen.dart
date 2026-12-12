@@ -5,6 +5,7 @@ import '../../core/errors.dart';
 import '../../core/navigation.dart';
 import '../../core/supabase.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../animals/animal.dart';
 import '../animals/animals_repository.dart';
 import '../voice/transcript_field.dart';
@@ -73,7 +74,7 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
 
   Future<String?> _saveDraft() async {
     if (_animalId == null) {
-      showSnack(context, 'اختر الحيوان أولاً', error: true);
+      showSnack(context, l10n.cases.chooseAnimalFirst, error: true);
       return null;
     }
     setState(() => _busy = true);
@@ -117,12 +118,12 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
   }
 
   Future<void> _onSaveCorrection() async {
-    if (await _saveDraft() != null && mounted) showSnack(context, 'تم حفظ تصحيح النص.');
+    if (await _saveDraft() != null && mounted) showSnack(context, l10n.cases.correctionSaved);
   }
 
   Future<void> _onSaveDraft() async {
     if (await _saveDraft() == null || !mounted) return;
-    showSnack(context, 'تم حفظ الحالة كمسودة. يمكنك إكمالها لاحقاً.');
+    showSnack(context, l10n.cases.draftSaved);
     context.leave('/cases', true);
   }
 
@@ -137,9 +138,9 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('لا يمكن إرسال الحالة'),
-          content: Text('أكمل ما يلي أولاً:\n• ${missing.join('\n• ')}'),
-          actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('حسناً'))],
+          title: Text(l10n.cases.cannotSend),
+          content: Text(l10n.cases.completeFirst(missing)),
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cases.ok))],
         ),
       );
       return;
@@ -154,16 +155,16 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
         context: context,
         builder: (context) => AlertDialog(
           icon: const SuccessCheck(),
-          title: const Text('تم إرسال الحالة'),
-          content: Text('رقم الحالة: $caseNumber\nيمكنك الآن حجز موعد مع طبيب بيطري.'),
+          title: Text(l10n.cases.caseSentTitle),
+          content: Text(l10n.cases.caseSentBody(caseNumber)),
           actionsAlignment: MainAxisAlignment.center,
-          actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('حسناً'))],
+          actions: [FilledButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cases.ok))],
         ),
       );
       if (mounted) context.leave('/cases', caseSent);
     } catch (e) {
       if (mounted) {
-        showSnack(context, friendlyError(e, {'missing_description': 'أضف وصفاً مكتوباً أو صوتياً قبل الإرسال.'}), error: true);
+        showSnack(context, friendlyError(e, {'missing_description': l10n.cases.missingDescriptionError}), error: true);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -185,18 +186,18 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
     if (_animals == null) return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
     if (_animals!.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('حالة جديدة')),
-        body: const EmptyState(
+        appBar: AppBar(title: Text(l10n.cases.newCase)),
+        body: EmptyState(
           icon: Icons.pets,
-          illustration: SpeciesCluster(['cat', 'dog', 'camel']),
-          message: 'أضف ملفاً لحيوانك أولاً من صفحة «حيواناتي».',
+          illustration: const SpeciesCluster(['cat', 'dog', 'camel']),
+          message: l10n.cases.addAnimalFirst,
         ),
       );
     }
     final hasAnimal = _animalId != null;
     return Scaffold(
       // The title follows how the page opened: saving a new case on the way to sending it is not editing a draft.
-      appBar: AppBar(title: Text(widget.caseId == null ? 'حالة جديدة' : 'تعديل المسودة')),
+      appBar: AppBar(title: Text(widget.caseId == null ? l10n.cases.newCase : l10n.cases.editDraft)),
       body: AbsorbPointer(
         absorbing: _busy,
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
@@ -208,7 +209,7 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
             ),
           ),
           SectionCard(
-            title: 'وصف الحالة',
+            title: l10n.cases.descriptionSection,
             icon: Icons.edit_note_rounded,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               TextField(
@@ -217,13 +218,13 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
                 minLines: 4,
                 maxLines: 10,
                 maxLength: 2000,
-                textDirection: TextDirection.rtl,
+                textDirection: l10n.isEnglish ? null : TextDirection.rtl,
                 decoration: InputDecoration(
-                  hintText: hasAnimal ? 'اشرح ما يعاني منه حيوانك ومتى بدأت الأعراض' : 'اختر الحيوان أولاً',
+                  hintText: hasAnimal ? l10n.cases.descriptionHint : l10n.cases.chooseAnimalFirst,
                 ),
               ),
               const SizedBox(height: 4),
-              Text('أو سجّل وصفاً صوتياً:', style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Palette.muted)),
+              Text(l10n.cases.orRecordVoice, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Palette.muted)),
               const SizedBox(height: 8),
               VoiceRecorderField(value: _voice, onChanged: _onVoiceChanged, enabled: hasAnimal),
               if (_voice != null) ...[
@@ -233,7 +234,7 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
             ]),
           ),
           SectionCard(
-            title: 'صور وفيديو',
+            title: l10n.cases.photosAndVideo,
             icon: Icons.photo_library_outlined,
             child: MediaAttachmentsField(items: _media, onChanged: (m) => setState(() => _media = m)),
           ),
@@ -241,14 +242,14 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
           FilledButton.icon(
             onPressed: _busy ? null : _onSubmit,
             icon: const Icon(Icons.send_rounded),
-            label: const Text('إرسال الحالة'),
+            label: Text(l10n.cases.sendCase),
           ),
           const SizedBox(height: 8),
           FilledButton.tonalIcon(
             style: tonalButton,
             onPressed: _busy ? null : _onSaveDraft,
             icon: const Icon(Icons.save_outlined),
-            label: const Text('حفظ كمسودة'),
+            label: Text(l10n.cases.saveDraft),
           ),
           if (_busy) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator()),
         ]),

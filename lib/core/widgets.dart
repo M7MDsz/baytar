@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
+import '../l10n/l10n.dart';
 import 'errors.dart';
 
 void showSnack(BuildContext context, String message, {bool error = false}) {
@@ -60,7 +61,7 @@ Future<bool> confirmDialog(
               child: Text(confirmLabel),
             ),
             const SizedBox(height: 8),
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('تراجع')),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.common.undo)),
           ]),
         ),
       );
@@ -187,7 +188,7 @@ class _AsyncViewState<T> extends State<AsyncView<T>> {
             key: const ValueKey('error'),
             icon: Icons.cloud_off_rounded,
             message: friendlyError(snap.error!),
-            action: OutlinedButton(onPressed: _reload, child: const Text('إعادة المحاولة')),
+            action: OutlinedButton(onPressed: _reload, child: Text(l10n.common.retry)),
           );
         } else {
           child = RefreshIndicator(
@@ -483,7 +484,7 @@ class IconTile extends StatelessWidget {
   }
 }
 
-/// Round avatar with the first letter of a person's name (a leading «د.» title is skipped).
+/// Round avatar with the first letter of a person's name (a leading «د.» or «Dr.» title is skipped).
 class NameAvatar extends StatelessWidget {
   const NameAvatar(this.name, {super.key, this.radius = 28});
 
@@ -491,7 +492,7 @@ class NameAvatar extends StatelessWidget {
   final double radius;
 
   String get _initial {
-    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty && w != 'د.' && w != 'د');
+    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty && w != 'د.' && w != 'د' && w != 'Dr.' && w != 'Dr');
     final word = words.isEmpty ? name.trim() : words.first;
     return word.isEmpty ? '' : word.characters.first;
   }
@@ -617,7 +618,14 @@ class InfoRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 11),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(width: 116, child: Text(label, style: text.bodyMedium!.copyWith(color: Palette.muted))),
+        // English labels run longer, so their column is wider and keeps a gap before the value.
+        SizedBox(
+          width: l10n.isEnglish ? 140 : 116,
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(end: l10n.isEnglish ? 12 : 0),
+            child: Text(label, style: text.bodyMedium!.copyWith(color: Palette.muted)),
+          ),
+        ),
         Expanded(child: Text(value!, style: text.bodyMedium!.copyWith(color: Palette.ink, fontWeight: FontWeight.w500))),
       ]),
     );
@@ -740,6 +748,9 @@ String arabicDigits(Object n) {
     return d == null ? c : digits[d];
   }).join();
 }
+
+/// A number written with the digits of the language in use: Arabic-Indic in Arabic, Western in English.
+String localDigits(Object n) => l10n.isEnglish ? n.toString() : arabicDigits(n);
 
 /// List padding for a page: 16 at the sides and, at the bottom, [bottom] plus the system inset.
 EdgeInsets pagePadding(BuildContext context, {double top = 4, double bottom = 24}) =>

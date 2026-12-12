@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import '../../core/formatting.dart';
+import '../../l10n/l10n.dart';
 import 'consultation_mode.dart';
 
 /// US-15: the consultation's text messages, with the owner's mode changes as small centred lines. Pure display: the
@@ -62,9 +63,9 @@ class _ConsultationChatState extends State<ConsultationChat> {
           child: Row(children: [
             const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Palette.juniper),
             const SizedBox(width: 8),
-            Text('الرسائل', style: text.titleSmall),
+            Text(l10n.consultation.messages, style: text.titleSmall),
             const Spacer(),
-            Text('الاستشارة ما زالت متصلة', style: text.bodySmall),
+            Text(l10n.consultation.stillConnected, style: text.bodySmall),
           ]),
         ),
         Expanded(
@@ -73,7 +74,7 @@ class _ConsultationChatState extends State<ConsultationChat> {
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
-                      'لا توجد رسائل بعد. اكتب رسالتك وسيقرؤها ${widget.otherLabel} فوراً.',
+                      l10n.consultation.noMessagesYet(widget.otherLabel),
                       textAlign: TextAlign.center,
                       style: text.bodyMedium!.copyWith(color: Palette.muted),
                     ),
@@ -103,12 +104,12 @@ class _ConsultationChatState extends State<ConsultationChat> {
                   maxLength: maxConsultationMessage,
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => _send(),
-                  decoration: const InputDecoration(hintText: 'اكتب رسالة…', counterText: ''),
+                  decoration: InputDecoration(hintText: l10n.consultation.messageHint, counterText: ''),
                 ),
               ),
               const SizedBox(width: 8),
               IconButton.filled(
-                tooltip: 'إرسال',
+                tooltip: l10n.consultation.send,
                 onPressed: _sending ? null : _send,
                 icon: _sending
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4))
@@ -191,10 +192,10 @@ Future<ConsultationMode?> pickConsultationMode(BuildContext context, Consultatio
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text('طريقة التواصل', textAlign: TextAlign.center, style: text.titleLarge),
+              Text(l10n.consultation.modeSheetTitle, textAlign: TextAlign.center, style: text.titleLarge),
               const SizedBox(height: 4),
               Text(
-                'غيّرها إذا ضعف الاتصال. تبقى الاستشارة متصلة ويرى الطبيب اختيارك.',
+                l10n.consultation.modeSheetHint,
                 textAlign: TextAlign.center,
                 style: text.bodyMedium!.copyWith(color: Palette.muted),
               ),

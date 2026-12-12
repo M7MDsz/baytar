@@ -1,11 +1,12 @@
 import '../../core/supabase.dart';
+import '../../l10n/l10n.dart';
 import 'record_document.dart';
 
 /// The codes `consultation_record_document` raises, in the app's words.
-const recordPdfErrors = {
-  'record_not_found': 'لم نجد هذه الاستشارة في سجلك.',
-  'record_not_ready': 'يصبح السجل متاحاً بعد أن يعتمد الطبيب نتيجة الاستشارة.',
-};
+Map<String, String> get recordPdfErrors => {
+      'record_not_found': l10n.records.errorNotFound,
+      'record_not_ready': l10n.records.errorNotReady,
+    };
 
 /// What `verify_consultation_record` confirms about a code: no medical details and no names of the owner or animal.
 class VerifiedRecord {

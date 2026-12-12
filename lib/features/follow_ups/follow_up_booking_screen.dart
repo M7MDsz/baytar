@@ -5,6 +5,7 @@ import '../../core/errors.dart';
 import '../../core/formatting.dart';
 import '../../core/navigation.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../booking/booking_repository.dart';
 import '../booking/slot_picker.dart';
 import 'follow_up.dart';
@@ -37,7 +38,7 @@ class _FollowUpBookingScreenState extends State<FollowUpBookingScreen> {
     try {
       await _repo.book(widget.appointmentId, slot.id);
       if (!mounted) return;
-      showSnack(context, 'تم حجز موعد المتابعة ${formatDayTime(slot.startsAt)}');
+      showSnack(context, l10n.followUps.followUpBooked(formatDayTime(slot.startsAt)));
       context.leave('/appointments', true);
     } catch (e) {
       if (!mounted) return;
@@ -53,7 +54,7 @@ class _FollowUpBookingScreenState extends State<FollowUpBookingScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('حجز موعد متابعة')),
+        appBar: AppBar(title: Text(l10n.followUps.bookFollowUp)),
         body: AsyncView<FollowUpStatus?>(
           load: () => _repo.status(widget.appointmentId),
           builder: (context, s, _) {
@@ -61,9 +62,9 @@ class _FollowUpBookingScreenState extends State<FollowUpBookingScreen> {
               return EmptyState(
                 icon: Icons.event_busy_outlined,
                 message: switch (s?.state) {
-                  FollowUpState.booked => 'حجزت موعد متابعة لهذه الاستشارة من قبل.',
+                  FollowUpState.booked => l10n.followUps.alreadyBooked,
                   FollowUpState.closed => followUpErrors['follow_up_closed']!,
-                  FollowUpState.busy => 'لهذه الحالة موعد قادم بالفعل.\nيمكنك حجز المتابعة بعد انتهائه أو إلغائه.',
+                  FollowUpState.busy => l10n.followUps.busyTwoLines,
                   _ => followUpErrors['follow_up_unavailable']!,
                 },
               );
@@ -74,19 +75,19 @@ class _FollowUpBookingScreenState extends State<FollowUpBookingScreen> {
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
                   ListCard(
                     leading: const IconTile(Icons.event_repeat_rounded, size: 44),
-                    title: 'متابعة مع ${s.vetName ?? 'الطبيب'}',
-                    subtitle: 'الحالة نفسها، لا حاجة لوصفها من جديد.',
+                    title: l10n.followUps.followUpWith(s.vetName),
+                    subtitle: l10n.followUps.sameCase,
                   ),
                   if (s.closesAt != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 4, bottom: 4),
                       child: Text(
-                        'يمكنك حجز المتابعة حتى ${formatDay(s.closesAt!)}.',
+                        l10n.followUps.bookUntil(formatDay(s.closesAt!)),
                         style: text.bodySmall!.copyWith(color: Palette.muted),
                       ),
                     ),
                   SectionCard(
-                    title: 'المواعيد المتاحة',
+                    title: l10n.followUps.availableTimes,
                     icon: Icons.schedule,
                     child: SlotPicker(
                       key: _pickerKey,
@@ -100,7 +101,7 @@ class _FollowUpBookingScreenState extends State<FollowUpBookingScreen> {
                 ]),
               ),
               BottomActionBar(children: [
-                BusyButton(busy: _busy, onPressed: _slot == null ? null : _confirm, label: 'تأكيد موعد المتابعة'),
+                BusyButton(busy: _busy, onPressed: _slot == null ? null : _confirm, label: l10n.followUps.confirmFollowUp),
               ]),
             ]);
           },

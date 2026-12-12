@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import '../../core/catalog.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../notifications/notification_bell.dart';
 import 'vet_card.dart';
 import 'vet_filters_sheet.dart';
@@ -49,6 +50,13 @@ class _VetsScreenState extends State<VetsScreen> {
 
   bool _matches(VetSummary v) {
     final q = _query.trim();
+    if (l10n.isEnglish) {
+      // English ignores letter case: «sarah» finds «Dr. Sarah», «surgery» finds «Surgery».
+      final lower = q.toLowerCase();
+      return lower.isEmpty ||
+          v.fullName.toLowerCase().contains(lower) ||
+          labelList(specialtyLabels, v.specialties).toLowerCase().contains(lower);
+    }
     return q.isEmpty || v.fullName.contains(q) || labelList(specialtyLabels, v.specialties).contains(q);
   }
 
@@ -61,10 +69,10 @@ class _VetsScreenState extends State<VetsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          title: const Text('الأطباء البيطريون'),
+          title: Text(l10n.vets.title),
           actions: [
             IconButton(
-              tooltip: 'تصفية',
+              tooltip: l10n.vets.filter,
               onPressed: _openFilters,
               style: IconButton.styleFrom(
                 backgroundColor: _filters.isEmpty ? Palette.surface : Palette.juniper,
@@ -82,13 +90,13 @@ class _VetsScreenState extends State<VetsScreen> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: SearchBar(
                 controller: _search,
-                hintText: 'ابحث عن طبيب',
+                hintText: l10n.vets.searchHint,
                 leading: const Icon(Icons.search_rounded),
                 onChanged: (v) => setState(() => _query = v),
                 trailing: [
                   if (_query.isNotEmpty)
                     IconButton(
-                      tooltip: 'مسح',
+                      tooltip: l10n.vets.clearSearch,
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () => setState(() {
                         _search.clear();
@@ -109,19 +117,19 @@ class _VetsScreenState extends State<VetsScreen> {
               return ListView(children: [
                 const SizedBox(height: 100),
                 _filters.isEmpty && _query.isEmpty
-                    ? const EmptyState(icon: Icons.medical_services_outlined, message: 'لا يوجد طبيب بيطري متاح حالياً.')
+                    ? EmptyState(icon: Icons.medical_services_outlined, message: l10n.vets.noneAvailable)
                     : EmptyState(
                         icon: Icons.filter_alt_off_outlined,
-                        message: 'لا يوجد طبيب يطابق كل الشروط المختارة.\nجرّب إزالة بعض الشروط أو توسيعها.',
-                        action: OutlinedButton(onPressed: _clear, child: const Text('مسح الشروط')),
+                        message: l10n.vets.noMatch,
+                        action: OutlinedButton(onPressed: _clear, child: Text(l10n.vets.clearFilters)),
                       ),
               ]);
             }
             return ListView(padding: pagePadding(context), children: [
               if (vets.every((v) => !v.bookable))
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 8),
-                  child: NoticeBanner('لا يوجد طبيب بيطري متاح حالياً. ستظهر المواعيد عند نشرها.', icon: Icons.event_busy),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: NoticeBanner(l10n.vets.noTimesYet, icon: Icons.event_busy),
                 ),
               for (final (i, v) in vets.indexed) Entrance(index: i, child: VetCard(v)),
             ]);

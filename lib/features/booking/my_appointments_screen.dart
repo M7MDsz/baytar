@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/formatting.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../notifications/notification_bell.dart';
 import 'booking_repository.dart';
 import 'owner_appointment.dart';
@@ -56,7 +57,7 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
                     style: tonalButton,
                     onPressed: () => context.go('/vets'),
                     icon: const Icon(Icons.medical_services_outlined),
-                    label: const Text('الأطباء'),
+                    label: Text(l10n.booking.findVet),
                   )
                 : null,
           ),
@@ -70,7 +71,7 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
                 leading: VetWithAnimal(vetGender: a.vetGender, species: a.animalSpecies),
                 title: '${a.animalName} · ${a.vetName}',
                 // US-41: a follow-up says so under the time.
-                subtitle: a.isFollowUp ? '${formatDayTime(a.startsAt)} · متابعة' : formatDayTime(a.startsAt),
+                subtitle: a.isFollowUp ? l10n.booking.followUpTime(formatDayTime(a.startsAt)) : formatDayTime(a.startsAt),
                 trailing: StatusPill(a.statusLabel, tone: appointmentTone(a)),
               ),
             ),
@@ -81,9 +82,9 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
         length: 2,
         child: Scaffold(
           appBar: AppBar(
-            title: const Text('مواعيدي'),
+            title: Text(l10n.booking.myAppointments),
             actions: const [NotificationBell()],
-            bottom: const PillTabBar(tabs: [Tab(text: 'القادمة'), Tab(text: 'السجل')]),
+            bottom: PillTabBar(tabs: [Tab(text: l10n.booking.upcomingTab), Tab(text: l10n.booking.pastTab)]),
           ),
           body: AsyncView<List<OwnerAppointment>>(
             key: _key,
@@ -92,8 +93,8 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
               final upcoming = all.where((a) => a.isUpcoming).toList();
               final history = all.where((a) => !a.isUpcoming).toList().reversed.toList();
               return TabBarView(children: [
-                _list(upcoming, 'لا توجد مواعيد قادمة.\nاحجز موعداً من صفحة الأطباء.', findVet: true),
-                _list(history, 'لا توجد مواعيد سابقة.'),
+                _list(upcoming, l10n.booking.noUpcoming, findVet: true),
+                _list(history, l10n.booking.noPast),
               ]);
             },
           ),

@@ -7,6 +7,7 @@ import '../../core/formatting.dart';
 import '../../core/session.dart';
 import '../../core/supabase.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../consultation/consultation_feature.dart';
 import '../consultation/join_window.dart';
 import '../follow_ups/follow_up_section.dart';
@@ -33,16 +34,16 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
   Future<void> _cancel() async {
     final ok = await confirmDialog(
       context,
-      title: 'إلغاء الموعد',
-      message: 'هل تريد إلغاء هذا الموعد؟ سيصبح الوقت متاحاً لغيرك.',
-      confirmLabel: 'تأكيد الإلغاء',
+      title: l10n.booking.cancelAppointment,
+      message: l10n.booking.cancelQuestion,
+      confirmLabel: l10n.booking.confirmCancel,
       destructive: true,
     );
     if (!ok) return;
     try {
       await db.rpc('cancel_appointment', params: {'p_appointment': widget.appointmentId});
       if (!mounted) return;
-      showSnack(context, 'تم إلغاء الموعد');
+      showSnack(context, l10n.booking.appointmentCanceled);
       setState(() => _key = UniqueKey());
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e, changeErrors), error: true);
@@ -56,7 +57,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('تفاصيل الموعد')),
+        appBar: AppBar(title: Text(l10n.booking.appointmentDetails)),
         body: AsyncView<OwnerAppointment>(
           key: _key,
           load: () => BookingRepository().byId(widget.appointmentId),
@@ -80,11 +81,11 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                 ]),
               ),
               InfoCard(children: [
-                InfoRow('الموعد', formatDayTime(a.startsAt)),
-                InfoRow('الطبيب', a.vetName),
-                InfoRow('الحيوان', a.animalName),
-                InfoRow('رقم الحالة', a.caseNumber),
-                InfoRow('الحالة', a.statusLabel),
+                InfoRow(l10n.booking.timeLabel, formatDayTime(a.startsAt)),
+                InfoRow(l10n.booking.vetLabel, a.vetName),
+                InfoRow(l10n.booking.animalLabel, a.animalName),
+                InfoRow(l10n.booking.caseNumberLabel, a.caseNumber),
+                InfoRow(l10n.booking.statusLabel, a.statusLabel),
               ]),
               if (a.isFollowUp) FollowsLink(a.followUpOf!),
               const SizedBox(height: 16),
@@ -97,7 +98,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                         : showSnack(context, joinRefusedText[blocked]!);
                   },
                   icon: const Icon(Icons.video_call),
-                  label: const Text('الانضمام إلى الاستشارة'),
+                  label: Text(l10n.booking.joinConsultation),
                 ),
               NoShowButton(
                 appointmentId: a.id,
@@ -112,19 +113,19 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
               if (a.status == 'missed') OwnerMissedBanner(noShowBy: a.noShowBy, vetId: a.vetId, vetName: a.vetName, caseId: a.caseId),
               if (changeable) ...[
                 const SizedBox(height: 8),
-                OutlinedButton.icon(onPressed: _reschedule, icon: const Icon(Icons.edit_calendar), label: const Text('تغيير الموعد')),
+                OutlinedButton.icon(onPressed: _reschedule, icon: const Icon(Icons.edit_calendar), label: Text(l10n.booking.reschedule)),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: _cancel,
                   style: OutlinedButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
                   icon: const Icon(Icons.event_busy),
-                  label: const Text('إلغاء الموعد'),
+                  label: Text(l10n.booking.cancelAppointment),
                 ),
               ] else if (a.status == 'booked' && a.isUpcoming)
-                const Padding(
-                  padding: EdgeInsets.only(top: 12),
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
                   child: NoticeBanner(
-                    'لا يمكن تغيير الموعد أو إلغاؤه قبل بدايته بأقل من 12 ساعة.',
+                    l10n.reschedule.tooLateToChange,
                     icon: Icons.lock_clock_outlined,
                     tone: Tone.neutral,
                   ),
@@ -134,7 +135,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                 OutlinedButton.icon(
                   onPressed: () => context.push('/outcomes/${a.id}'),
                   icon: const Icon(Icons.assignment_outlined),
-                  label: const Text('عرض نتيجة الاستشارة'),
+                  label: Text(l10n.booking.viewOutcome),
                 ),
               ],
             ]);

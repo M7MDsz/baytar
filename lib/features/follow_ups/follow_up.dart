@@ -1,4 +1,5 @@
 import '../../core/formatting.dart';
+import '../../l10n/l10n.dart';
 
 /// US-41: where a follow-up stands for one of the owner's consultations (`follow_up_status`).
 enum FollowUpState {
@@ -66,12 +67,12 @@ class FollowUpStatus {
 String followUpPath(String appointmentId) => '/follow-up/$appointmentId';
 
 /// The codes `follow_up_status` and `book_follow_up` raise, in the app's words.
-const followUpErrors = {
-  'appointment_not_found': 'لم نجد هذه الاستشارة في حسابك.',
-  'follow_up_unavailable': 'المتابعة متاحة بعد استشارة مكتملة اعتمد الطبيب نتيجتها.',
-  'follow_up_closed': 'انتهت مدة حجز المتابعة (١٤ يوماً بعد الاستشارة).',
-  'follow_up_exists': 'حجزت موعد متابعة لهذه الاستشارة من قبل.',
-  'case_already_booked': 'لهذه الحالة موعد قادم بالفعل.',
-  'slot_unavailable': 'هذا الوقت لم يعد متاحاً. اختر وقتاً آخر.',
-  'slot_after_window': 'اختر موعداً قبل انتهاء مدة المتابعة (١٤ يوماً بعد الاستشارة).',
-};
+Map<String, String> get followUpErrors => {
+      'appointment_not_found': l10n.followUps.appointmentNotFound,
+      'follow_up_unavailable': l10n.followUps.unavailable,
+      'follow_up_closed': l10n.followUps.closed,
+      'follow_up_exists': l10n.followUps.alreadyBooked,
+      'case_already_booked': l10n.followUps.caseAlreadyBooked,
+      'slot_unavailable': l10n.followUps.slotUnavailable,
+      'slot_after_window': l10n.followUps.slotAfterWindow,
+    };

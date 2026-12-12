@@ -1,5 +1,6 @@
 import '../../core/formatting.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 
 /// US-38: where rating one consultation stands for its owner (`my_consultation_rating`).
 enum RatingState {
@@ -57,21 +58,7 @@ class VetReview {
 }
 
 /// The codes `rate_consultation` raises, in the app's words.
-const ratingErrors = {
-  'already_rated': 'قيّمت هذه الاستشارة من قبل.',
-  'rating_closed': 'انتهت مدة التقييم (١٤ يوماً بعد الاستشارة).',
-  'outcome_not_documented': 'يمكنك التقييم بعد أن يوثّق الطبيب نتيجة الاستشارة.',
-  'appointment_cancelled': 'لا يمكن تقييم موعد ملغى.',
-  'not_your_consultation': 'هذه الاستشارة ليست في حسابك.',
-  'bad_stars': 'اختر من نجمة إلى خمس نجوم.',
-  'comment_too_long': 'التعليق طويل، الحد ٣٠٠ حرف.',
-};
+Map<String, String> get ratingErrors => l10n.ratings.errors;
 
 /// «تقييم واحد»، «تقييمان»، «٣ تقييمات»، «١٢ تقييماً».
-String ratingCountLabel(int n) {
-  if (n == 1) return 'تقييم واحد';
-  if (n == 2) return 'تقييمان';
-  final mod100 = n % 100;
-  if (mod100 >= 3 && mod100 <= 10) return '${arabicDigits(n)} تقييمات';
-  return '${arabicDigits(n)} تقييماً';
-}
+String ratingCountLabel(int n) => l10n.ratings.ratingCount(n, arabicDigits(n));

@@ -5,6 +5,7 @@ import '../../app/theme.dart';
 import '../../core/errors.dart';
 import '../../core/formatting.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../outcomes/outcome.dart';
 import '../outcomes/referral_card.dart';
 import 'consultation_history.dart';
@@ -30,7 +31,7 @@ class _ConsultationRecordScreenState extends State<ConsultationRecordScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('سجل الاستشارة')),
+        appBar: AppBar(title: Text(l10n.history.recordTitle)),
         body: FutureBuilder<(ConsultationRecord, String?)>(
           future: _future,
           builder: (context, snap) {
@@ -42,7 +43,7 @@ class _ConsultationRecordScreenState extends State<ConsultationRecordScreen> {
                 key: const ValueKey('error'),
                 icon: Icons.cloud_off_rounded,
                 message: friendlyError(snap.error!, historyErrors),
-                action: OutlinedButton(onPressed: _retry, child: const Text('إعادة المحاولة')),
+                action: OutlinedButton(onPressed: _retry, child: Text(l10n.common.retry)),
               );
             } else if (record == null) {
               body = const Padding(
@@ -79,43 +80,43 @@ class _ConsultationRecordScreenState extends State<ConsultationRecordScreen> {
     final description = (r.description ?? '').trim();
     return [
       SectionCard(
-        title: 'وصف الحالة',
+        title: l10n.history.caseDescription,
         icon: Icons.edit_note_rounded,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SelectableText(description.isEmpty ? 'لا يوجد وصف مكتوب.' : description, style: text.bodyLarge),
+          SelectableText(description.isEmpty ? l10n.history.noWrittenDescription : description, style: text.bodyLarge),
           if (r.hasVoice) ...[
             const SizedBox(height: 10),
-            const TagChip('أُرفق وصف صوتي', icon: Icons.mic_none_rounded),
+            TagChip(l10n.history.voiceDescriptionAttached, icon: Icons.mic_none_rounded),
           ],
         ]),
       ),
       if (r.outcomeApproved) ...[
         SectionCard(
-          title: 'التشخيص والملاحظات',
+          title: l10n.history.diagnosisAndNotes,
           icon: Icons.medical_information_outlined,
           child: SelectableText(r.findings ?? '', style: text.bodyLarge),
         ),
         SectionCard(
-          title: 'توجيهات الطبيب',
+          title: l10n.history.vetGuidance,
           icon: Icons.checklist_rounded,
           child: SelectableText(r.guidance ?? '', style: text.bodyLarge),
         ),
         if ((r.ownerNotes ?? '').trim().isNotEmpty)
           SectionCard(
-            title: 'ملاحظات لك',
+            title: l10n.history.notesForYou,
             icon: Icons.sticky_note_2_outlined,
             child: SelectableText(r.ownerNotes!, style: text.bodyLarge),
           ),
         if (r.approvedAt != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
-            child: Text('اعتمد الطبيب النتيجة يوم ${formatDay(r.approvedAt!)}', style: text.bodySmall),
+            child: Text(l10n.history.approvedOn(formatDay(r.approvedAt!)), style: text.bodySmall),
           ),
       ] else
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: NoticeBanner(
-            'لم يعتمد الطبيب نتيجة هذه الاستشارة بعد. ستظهر هنا عند اعتمادها.',
+            l10n.history.outcomeNotApprovedYet,
             icon: Icons.hourglass_empty_rounded,
             tone: Tone.neutral,
           ),

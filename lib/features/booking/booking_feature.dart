@@ -13,7 +13,7 @@ final bookingFeature = Feature(
     HomeTab(
       roles: {UserRole.owner},
       order: 30,
-      label: 'مواعيدي',
+      label: (s) => s.common.tabMyBookings,
       icon: Icons.event_note,
       path: '/appointments',
       builder: (_) => const MyAppointmentsScreen(),

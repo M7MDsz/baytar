@@ -5,6 +5,7 @@ import 'package:printing/printing.dart';
 import '../../app/theme.dart';
 import '../../core/errors.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'record_document.dart';
 import 'record_pdf.dart';
 import 'record_pdf_assets.dart';
@@ -45,7 +46,7 @@ class _RecordPdfSectionState extends State<RecordPdfSection> {
       await share(bytes, d.fileName);
       if (!mounted) return;
       setState(() => _code = d.recordCode);
-      showSnack(context, 'جُهّز السجل: ${d.fileName}');
+      showSnack(context, l10n.records.ready(d.fileName));
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e, recordPdfErrors), error: true);
     } finally {
@@ -62,7 +63,7 @@ class _RecordPdfSectionState extends State<RecordPdfSection> {
   Widget _card(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return SectionCard(
-      title: 'سجل الاستشارة PDF',
+      title: l10n.records.sectionTitle,
       icon: Icons.picture_as_pdf_outlined,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -70,23 +71,22 @@ class _RecordPdfSectionState extends State<RecordPdfSection> {
           const SizedBox(width: 14),
           Expanded(
             child: Text(
-              'نسخة رسمية من هذه الاستشارة لعرضها على عيادة بيطرية: بيانات الحيوان، التشخيص، الوصفة، الإحالة، واعتماد الطبيب '
-              'برقم ترخيصه، مع رمز تتحقق به العيادة من صحة السجل.',
+              l10n.records.sectionText,
               style: text.bodyMedium!.copyWith(color: Palette.muted, height: 1.5),
             ),
           ),
         ]),
         const SizedBox(height: 14),
-        BusyButton(busy: _busy, onPressed: _download, icon: Icons.download_rounded, label: 'تنزيل السجل PDF'),
+        BusyButton(busy: _busy, onPressed: _download, icon: Icons.download_rounded, label: l10n.records.download),
         if (_code != null) ...[
           const SizedBox(height: 10),
           // Selectable text is not read out by screen readers, so the row carries the code as its label.
           Semantics(
             container: true,
-            label: 'رمز التحقق: $_code',
+            label: l10n.records.code(_code!),
             child: ExcludeSemantics(
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text('رمز التحقق: ', style: text.bodySmall),
+                Text(l10n.records.codeLabel, style: text.bodySmall),
                 SelectableText(_code!, style: text.labelLarge!.copyWith(color: Palette.accent, letterSpacing: 0.6)),
               ]),
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/session.dart';
+import '../l10n/l10n.dart';
 
 /// A section a part adds to one consultation's owner pages: the outcome (US-16) and the past consultation record
 /// (US-23). Sections show in [order] under the page's own content; each loads its own data and shows nothing when it
@@ -26,7 +27,8 @@ class HomeTab {
 
   final Set<UserRole> roles;
   final int order;
-  final String label;
+  /// The tab's name, in the language in use.
+  final String Function(AppStrings s) label;
   final IconData icon;
   final String path;
   final WidgetBuilder builder;

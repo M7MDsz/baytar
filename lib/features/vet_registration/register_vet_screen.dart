@@ -10,6 +10,7 @@ import '../../core/session.dart';
 import '../../core/storage.dart';
 import '../../core/validators.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../auth/auth_repository.dart';
 import '../auth/auth_validators.dart';
 import '../auth/terms_field.dart';
@@ -121,7 +122,7 @@ class _RegisterVetScreenState extends State<RegisterVetScreen> {
   }
 
   Widget _chips(String title, Map<String, String> options, Set<String> selected) => FormField<void>(
-        validator: (_) => selected.isEmpty ? 'اختر $title' : null,
+        validator: (_) => selected.isEmpty ? l10n.vetRegistration.chooseAtLeastOne(title) : null,
         builder: (field) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
             padding: const EdgeInsets.only(top: 18, bottom: 10),
@@ -157,10 +158,10 @@ class _RegisterVetScreenState extends State<RegisterVetScreen> {
     final now = DateTime.now();
     // Required; decides the doctor avatar owners see (طبيب or طبيبة).
     final genderField = FormField<String>(
-      validator: (_) => requiredChoice(_gender, 'الجنس'),
+      validator: (_) => requiredChoice(_gender, l10n.vetRegistration.gender),
       builder: (field) => InputDecorator(
         decoration: InputDecoration(
-          labelText: requiredLabel('الجنس'),
+          labelText: requiredLabel(l10n.vetRegistration.gender),
           errorText: field.errorText,
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
@@ -170,9 +171,9 @@ class _RegisterVetScreenState extends State<RegisterVetScreen> {
         child: SegmentedButton<String>(
           emptySelectionAllowed: true,
           showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: 'male', label: Text('طبيب'), icon: Icon(Icons.man_outlined)),
-            ButtonSegment(value: 'female', label: Text('طبيبة'), icon: Icon(Icons.woman_outlined)),
+          segments: [
+            ButtonSegment(value: 'male', label: Text(l10n.vetRegistration.male), icon: const Icon(Icons.man_outlined)),
+            ButtonSegment(value: 'female', label: Text(l10n.vetRegistration.female), icon: const Icon(Icons.woman_outlined)),
           ],
           selected: {?_gender},
           onSelectionChanged: (s) {
@@ -183,7 +184,7 @@ class _RegisterVetScreenState extends State<RegisterVetScreen> {
       ),
     );
     return Scaffold(
-      appBar: AppBar(title: Text(widget.completeOnly ? 'إكمال بيانات الترخيص' : 'تسجيل طبيب بيطري')),
+      appBar: AppBar(title: Text(widget.completeOnly ? l10n.vetRegistration.titleComplete : l10n.vetRegistration.titleRegister)),
       body: Form(
         key: _form,
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
@@ -191,7 +192,7 @@ class _RegisterVetScreenState extends State<RegisterVetScreen> {
             AppCard(
               padding: const EdgeInsets.fromLTRB(18, 22, 18, 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                TextFormField(controller: _name, decoration: InputDecoration(labelText: requiredLabel('الاسم الكامل')), validator: validateFullName),
+                TextFormField(controller: _name, decoration: InputDecoration(labelText: requiredLabel(l10n.vetRegistration.fullName)), validator: validateFullName),
                 gap,
                 genderField,
                 gap,
@@ -199,7 +200,7 @@ class _RegisterVetScreenState extends State<RegisterVetScreen> {
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   textDirection: TextDirection.ltr,
-                  decoration: InputDecoration(labelText: requiredLabel('البريد الإلكتروني')),
+                  decoration: InputDecoration(labelText: requiredLabel(l10n.vetRegistration.email)),
                   validator: validateEmail,
                 ),
                 gap,
@@ -208,7 +209,7 @@ class _RegisterVetScreenState extends State<RegisterVetScreen> {
                   keyboardType: TextInputType.phone,
                   textDirection: TextDirection.ltr,
                   maxLength: 10,
-                  decoration: InputDecoration(labelText: requiredLabel('رقم الجوال'), hintText: '05XXXXXXXX'),
+                  decoration: InputDecoration(labelText: requiredLabel(l10n.vetRegistration.mobile), hintText: '05XXXXXXXX'),
                   validator: validateMobile,
                 ),
                 gap,
@@ -216,12 +217,15 @@ class _RegisterVetScreenState extends State<RegisterVetScreen> {
                   controller: _password,
                   obscureText: true,
                   textDirection: TextDirection.ltr,
-                  decoration: InputDecoration(labelText: requiredLabel('كلمة المرور'), helperText: '8 أحرف على الأقل، حروف وأرقام'),
+                  decoration: InputDecoration(
+                    labelText: requiredLabel(l10n.vetRegistration.password),
+                    helperText: l10n.vetRegistration.passwordHelper,
+                  ),
                   validator: validateNewPassword,
                 ),
               ]),
             ),
-            const SectionTitle('بيانات الترخيص'),
+            SectionTitle(l10n.vetRegistration.licenseDetails),
           ],
           AppCard(
             padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
@@ -229,18 +233,21 @@ class _RegisterVetScreenState extends State<RegisterVetScreen> {
               if (widget.completeOnly) ...[genderField, gap],
               TextFormField(
                 controller: _license,
-                decoration: InputDecoration(labelText: requiredLabel('رقم الترخيص المهني')),
-                validator: (v) => (v ?? '').trim().isEmpty ? 'أدخل رقم الترخيص' : null,
+                decoration: InputDecoration(labelText: requiredLabel(l10n.vetRegistration.licenseNumberField)),
+                validator: (v) => (v ?? '').trim().isEmpty ? l10n.vetRegistration.enterLicenseNumber : null,
               ),
               gap,
               FormField<void>(
                 validator: (_) {
-                  if (_expiry == null) return 'اختر تاريخ انتهاء الترخيص';
+                  if (_expiry == null) return l10n.vetRegistration.chooseLicenseExpiry;
                   if (!_expiry!.isAfter(DateTime(now.year, now.month, now.day))) return vetRegistrationErrors['license_expiry_not_future'];
                   return null;
                 },
                 builder: (field) => InputDecorator(
-                  decoration: InputDecoration(labelText: requiredLabel('تاريخ انتهاء الترخيص'), errorText: field.errorText),
+                  decoration: InputDecoration(
+                    labelText: requiredLabel(l10n.vetRegistration.licenseExpiryField),
+                    errorText: field.errorText,
+                  ),
                   child: InkWell(
                     onTap: () async {
                       final d = await showDatePicker(
@@ -254,7 +261,7 @@ class _RegisterVetScreenState extends State<RegisterVetScreen> {
                     child: Row(children: [
                       Expanded(
                         child: Text(
-                          _expiry == null ? 'اختر التاريخ' : formatDate(_expiry!),
+                          _expiry == null ? l10n.vetRegistration.chooseDate : formatDate(_expiry!),
                           style: TextStyle(color: _expiry == null ? Palette.muted : Palette.ink),
                         ),
                       ),
@@ -265,7 +272,7 @@ class _RegisterVetScreenState extends State<RegisterVetScreen> {
               ),
               gap,
               FormField<void>(
-                validator: (_) => _licenseFile == null ? 'أرفق صورة الترخيص' : null,
+                validator: (_) => _licenseFile == null ? l10n.vetRegistration.attachLicenseRequired : null,
                 builder: (field) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   OutlinedButton.icon(
                     onPressed: _pickLicense,
@@ -281,7 +288,9 @@ class _RegisterVetScreenState extends State<RegisterVetScreen> {
                       ),
                     ),
                     icon: Icon(_licenseFile == null ? Icons.upload_file : Icons.check_circle),
-                    label: Text(_licenseFile == null ? 'إرفاق ملف الترخيص (PDF أو صورة، 10 م.ب)' : 'تم إرفاق الترخيص · تغيير'),
+                    label: Text(
+                      _licenseFile == null ? l10n.vetRegistration.attachLicense : l10n.vetRegistration.licenseAttached,
+                    ),
                   ),
                   if (field.hasError)
                     Padding(
@@ -290,19 +299,28 @@ class _RegisterVetScreenState extends State<RegisterVetScreen> {
                     ),
                 ]),
               ),
-              _chips('التخصصات', specialtyLabels, _specialties),
-              _chips('الحيوانات التي تعالجها', speciesLabels, _animalTypes),
-              _chips('اللغات', languageLabels, _languages),
+              _chips(l10n.vetRegistration.specialties, specialtyLabels, _specialties),
+              _chips(l10n.vetRegistration.animalsTreated, speciesLabels, _animalTypes),
+              _chips(l10n.vetRegistration.languages, languageLabels, _languages),
               gap,
-              TextFormField(controller: _bio, minLines: 2, maxLines: 5, decoration: const InputDecoration(labelText: 'نبذة عنك (اختياري)')),
+              TextFormField(
+                controller: _bio,
+                minLines: 2,
+                maxLines: 5,
+                decoration: InputDecoration(labelText: l10n.vetRegistration.bioField),
+              ),
               if (!widget.completeOnly) ...[gap, TermsField(onChanged: (v) => _terms = v)],
             ]),
           ),
           const SizedBox(height: 20),
-          BusyButton(busy: _busy, onPressed: _submit, label: widget.completeOnly ? 'إرسال للتحقق' : 'تسجيل'),
+          BusyButton(
+            busy: _busy,
+            onPressed: _submit,
+            label: widget.completeOnly ? l10n.vetRegistration.submitForVerification : l10n.vetRegistration.signUp,
+          ),
           const SizedBox(height: 14),
-          const NoticeBanner(
-            'بعد التسجيل تكون حالة حسابك «بانتظار التحقق» حتى يراجع المشرف ترخيصك.',
+          NoticeBanner(
+            l10n.vetRegistration.pendingNotice,
             icon: Icons.hourglass_top,
             tone: Tone.accent,
           ),

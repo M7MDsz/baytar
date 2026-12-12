@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/theme.dart';
 import '../../core/formatting.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'follow_up.dart';
 import 'follow_ups_repository.dart';
 
@@ -51,30 +52,36 @@ class _FollowUpSectionState extends State<FollowUpSection> {
                   padding: const EdgeInsets.only(top: 12),
                   child: ListCard(
                     leading: const IconTile(Icons.link_rounded, size: 40),
-                    title: 'استشارة متابعة',
-                    subtitle: s.followsStartsAt == null ? 'للاستشارة السابقة' : 'تتابع استشارة ${formatDay(s.followsStartsAt!)}',
+                    title: l10n.followUps.followUpConsultation,
+                    subtitle: s.followsStartsAt == null
+                        ? l10n.followUps.followsEarlier
+                        : l10n.followUps.followsOn(formatDay(s.followsStartsAt!)),
                     onTap: () => context.push('/outcomes/${s.followsId}'),
                   ),
                 )
               : null;
           final body = switch (s.state) {
             FollowUpState.available => SectionCard(
-                title: 'موعد متابعة',
+                title: l10n.followUps.followUpAppointment,
                 icon: Icons.event_repeat_rounded,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text(
-                    'احجز متابعة مع ${s.vetName ?? 'الطبيب'} للحالة نفسها، بدون فتح حالة جديدة.',
+                    l10n.followUps.bookWithVetHint(s.vetName),
                     style: text.bodyMedium!.copyWith(color: Palette.muted),
                   ),
                   const SizedBox(height: 12),
                   FilledButton.icon(
                     onPressed: _book,
                     icon: const Icon(Icons.event_available_rounded),
-                    label: const Text('حجز موعد متابعة'),
+                    label: Text(l10n.followUps.bookFollowUp),
                   ),
                   if (s.closesAt != null) ...[
                     const SizedBox(height: 6),
-                    Text('متاح حتى ${formatDay(s.closesAt!)}', textAlign: TextAlign.center, style: text.bodySmall),
+                    Text(
+                      l10n.followUps.availableUntil(formatDay(s.closesAt!)),
+                      textAlign: TextAlign.center,
+                      style: text.bodySmall,
+                    ),
                   ],
                 ]),
               ),
@@ -82,7 +89,7 @@ class _FollowUpSectionState extends State<FollowUpSection> {
                 padding: const EdgeInsets.only(top: 12),
                 child: ListCard(
                   leading: const IconTile(Icons.event_repeat_rounded, size: 40, tone: Tone.success),
-                  title: 'موعد المتابعة',
+                  title: l10n.followUps.yourFollowUp,
                   subtitle: [
                     if (s.followUpStartsAt != null) formatDayTime(s.followUpStartsAt!),
                     if (s.vetName != null) s.vetName!,
@@ -90,18 +97,18 @@ class _FollowUpSectionState extends State<FollowUpSection> {
                   onTap: () => context.push('/appointments/${s.followUpId}'),
                 ),
               ),
-            FollowUpState.busy => const Padding(
-                padding: EdgeInsets.only(top: 12),
+            FollowUpState.busy => Padding(
+                padding: const EdgeInsets.only(top: 12),
                 child: NoticeBanner(
-                  'لهذه الحالة موعد قادم بالفعل. يمكنك حجز المتابعة بعد انتهائه أو إلغائه.',
+                  l10n.followUps.busyOneLine,
                   icon: Icons.event_busy_outlined,
                   tone: Tone.neutral,
                 ),
               ),
-            FollowUpState.closed => const Padding(
-                padding: EdgeInsets.only(top: 12),
+            FollowUpState.closed => Padding(
+                padding: const EdgeInsets.only(top: 12),
                 child: NoticeBanner(
-                  'انتهت مدة حجز المتابعة (١٤ يوماً بعد الاستشارة). لمشكلة جديدة أنشئ حالة جديدة.',
+                  l10n.followUps.closedNewCase,
                   icon: Icons.event_repeat_outlined,
                   tone: Tone.neutral,
                 ),
@@ -125,8 +132,8 @@ class FollowsLink extends StatelessWidget {
         padding: const EdgeInsets.only(top: 12),
         child: ListCard(
           leading: const IconTile(Icons.link_rounded, size: 40),
-          title: 'متابعة لاستشارة سابقة',
-          subtitle: 'اعرض نتيجة الاستشارة السابقة',
+          title: l10n.followUps.followUpToEarlier,
+          subtitle: l10n.followUps.viewEarlierOutcome,
           onTap: () => context.push('/outcomes/$appointmentId'),
         ),
       );

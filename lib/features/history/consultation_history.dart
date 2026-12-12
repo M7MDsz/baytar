@@ -1,6 +1,5 @@
-import 'package:intl/intl.dart';
-
 import '../../core/formatting.dart';
+import '../../l10n/l10n.dart';
 
 /// US-22: one consultation in an animal's history, as `animal_history` returns it.
 class HistoryEntry {
@@ -110,31 +109,29 @@ class ConsultationRecord {
 List<HistoryEntry> newestFirst(Iterable<HistoryEntry> entries) =>
     entries.toList()..sort((a, b) => b.startsAt.compareTo(a.startsAt));
 
-/// «الاثنين 2 نوفمبر» within the current year, «2 نوفمبر 2025» for earlier years.
+/// «الاثنين 2 نوفمبر» within the current year, «2 نوفمبر 2025» for earlier years
+/// ("Monday, November 2" and "December 1, 2025" in English).
 String historyDateLabel(DateTime date, {DateTime? now}) {
   final d = date.toLocal();
-  final pattern = d.year == (now ?? DateTime.now()).toLocal().year ? 'EEEE d MMMM' : 'd MMMM y';
-  return DateFormat(pattern, 'ar').format(d);
+  final thisYear = d.year == (now ?? DateTime.now()).toLocal().year;
+  return (thisYear ? dateFormat('EEEE d MMMM', 'EEEE, MMMM d') : dateFormat('d MMMM y', 'MMMM d, y')).format(d);
 }
 
-/// The veterinarian's name with the «د.» title, never twice.
+/// The veterinarian's name with the «د.» title ("Dr." in English), never twice.
 String vetDisplayName(String name) {
   final n = name.trim();
-  if (n.isEmpty) return 'الطبيب';
-  return n.startsWith('د.') || n.startsWith('د ') ? n : 'د. $n';
+  if (n.isEmpty) return l10n.history.theVet;
+  final titled = n.startsWith('د.') || n.startsWith('د ');
+  final lower = n.toLowerCase();
+  final titledInEnglish = l10n.isEnglish && (lower.startsWith('dr.') || lower.startsWith('dr '));
+  return titled || titledInEnglish ? n : l10n.history.drName(n);
 }
 
 /// «استشارة واحدة», «استشارتان», «3 استشارات», «11 استشارة».
-String consultationCountLabel(int n) => switch (n) {
-      0 => 'لا توجد استشارات بعد',
-      1 => 'استشارة واحدة',
-      2 => 'استشارتان',
-      _ when n % 100 >= 3 && n % 100 <= 10 => '$n استشارات',
-      _ => '$n استشارة',
-    };
+String consultationCountLabel(int n) => l10n.history.consultationCount(n);
 
 /// The outcome pill: an approved outcome can be opened; otherwise it is still waiting for the veterinarian.
-String outcomeStatusLabel(bool approved) => approved ? 'النتيجة معتمدة' : 'بانتظار النتيجة';
+String outcomeStatusLabel(bool approved) => approved ? l10n.history.outcomeApproved : l10n.history.outcomePending;
 
 /// Shared by the history row's avatar and the record's header, so the avatar flies between them.
 String consultationHeroTag(String appointmentId) => 'consultation-vet-$appointmentId';

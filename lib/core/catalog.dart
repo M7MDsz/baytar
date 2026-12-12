@@ -1,41 +1,18 @@
 /// Fixed lists shared by animal profiles, veterinarian registration and filters.
-/// Codes are stored in the database; labels are shown in the app.
+/// Codes are stored in the database; labels are shown in the app, in the language in use.
 library;
 
-const speciesLabels = <String, String>{
-  'cat': 'قطة',
-  'dog': 'كلب',
-  'bird': 'طائر',
-  'horse': 'خيل',
-  'camel': 'إبل',
-  'sheep_goat': 'أغنام وماعز',
-  'cattle': 'أبقار',
-  'other': 'أخرى',
-};
+import '../l10n/l10n.dart';
 
-const specialtyLabels = <String, String>{
-  'general': 'طب عام',
-  'small_animals': 'حيوانات أليفة',
-  'equine': 'خيول',
-  'livestock': 'مواشي',
-  'camels': 'إبل',
-  'avian': 'طيور',
-  'dermatology': 'جلدية',
-  'surgery': 'جراحة',
-};
+Map<String, String> get speciesLabels => l10n.common.species;
 
-const languageLabels = <String, String>{
-  'ar': 'العربية',
-  'en': 'English',
-  'ur': 'اردو',
-};
+Map<String, String> get specialtyLabels => l10n.common.specialties;
 
-const sexLabels = <String, String>{
-  'male': 'ذكر',
-  'female': 'أنثى',
-};
+Map<String, String> get languageLabels => l10n.common.languages;
+
+Map<String, String> get sexLabels => l10n.common.sexes;
 
 String label(Map<String, String> labels, String? code) => labels[code] ?? code ?? '';
 
 String labelList(Map<String, String> labels, List<String> codes) =>
-    codes.map((c) => label(labels, c)).join('، ');
+    codes.map((c) => label(labels, c)).join(l10n.common.listSeparator);

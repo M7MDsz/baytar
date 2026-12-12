@@ -10,7 +10,7 @@ final slotsFeature = Feature(
     HomeTab(
       roles: {UserRole.vet},
       order: 20,
-      label: 'جدولي',
+      label: (s) => s.common.tabMySchedule,
       icon: Icons.calendar_month_outlined,
       path: '/vet/schedule',
       builder: (_) => const ScheduleScreen(),

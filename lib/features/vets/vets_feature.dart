@@ -12,7 +12,7 @@ final vetsFeature = Feature(
     HomeTab(
       roles: {UserRole.owner},
       order: 25,
-      label: 'الأطباء',
+      label: (s) => s.common.tabVets,
       icon: Icons.medical_services_outlined,
       path: '/vets',
       builder: (_) => const VetsScreen(),

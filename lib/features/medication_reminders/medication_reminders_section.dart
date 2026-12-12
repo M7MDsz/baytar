@@ -4,6 +4,7 @@ import '../../app/theme.dart';
 import '../../core/errors.dart';
 import '../../core/formatting.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../treatment_notes/treatment_note.dart';
 import 'dose_schedule.dart';
 import 'medication_reminder.dart';
@@ -58,7 +59,10 @@ class _MedicationRemindersSectionState extends State<MedicationRemindersSection>
     try {
       final next = await _repo.set(note.id, position, choice.times, choice.days);
       if (!mounted) return;
-      showSnack(context, next == null ? 'تم حفظ التذكير.' : 'سيصلك تذكير ${m.name} ${formatDayTime(next)}.');
+      showSnack(
+        context,
+        next == null ? l10n.reminders.saved : l10n.reminders.nextReminder(m.name, formatDayTime(next)),
+      );
       _reload();
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e, reminderErrors), error: true);
@@ -73,7 +77,7 @@ class _MedicationRemindersSectionState extends State<MedicationRemindersSection>
     try {
       await _repo.stop(note.id, position);
       if (!mounted) return;
-      showSnack(context, 'أُوقف تذكير ${m.name}.');
+      showSnack(context, l10n.reminders.stopped(m.name));
       _reload();
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e, reminderErrors), error: true);
@@ -94,12 +98,12 @@ class _MedicationRemindersSectionState extends State<MedicationRemindersSection>
           final staleReminder = data.reminders.any((r) => replaced.contains(r.noteId));
           final text = Theme.of(context).textTheme;
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const SectionTitle('تذكير الدواء'),
+            SectionTitle(l10n.reminders.sectionTitle),
             AppCard(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(
-                  'فعّل التذكير لأي دواء، ويصلك إشعار في كل موعد جرعة حتى نهاية المدة. يمكنك إيقافه متى شئت.',
+                  l10n.reminders.intro,
                   style: text.bodyMedium!.copyWith(color: Palette.muted),
                 ),
                 const SizedBox(height: 6),
@@ -117,10 +121,10 @@ class _MedicationRemindersSectionState extends State<MedicationRemindersSection>
               ]),
             ),
             if (staleReminder)
-              const Padding(
-                padding: EdgeInsets.only(top: 8),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
                 child: NoticeBanner(
-                  'صحح الطبيب ملاحظة العلاج، فتوقفت تذكيرات الملاحظة القديمة. فعّل التذكير من الأدوية الحالية.',
+                  l10n.reminders.staleNotice,
                   icon: Icons.history_rounded,
                   tone: Tone.neutral,
                 ),
@@ -163,7 +167,7 @@ class _MedicineReminderTile extends StatelessWidget {
           const SizedBox(width: 48, height: 32, child: Center(child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5))))
         else
           Semantics(
-            label: 'ذكّرني بـ ${medicine.name}',
+            label: l10n.reminders.remindMe(medicine.name),
             child: Switch(value: r != null, onChanged: (on) => on ? onOn(null) : onOff()),
           ),
       ]),
@@ -175,8 +179,8 @@ class _MedicineReminderTile extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           r.nextDueAt == null
-              ? 'انتهت مدة التذكير يوم ${formatDay(r.endsOn)}.'
-              : 'الجرعة القادمة: ${formatDayTime(r.nextDueAt!)} · حتى ${formatDay(r.endsOn)}',
+              ? l10n.reminders.courseEnded(formatDay(r.endsOn))
+              : l10n.reminders.nextDose(formatDayTime(r.nextDueAt!), formatDay(r.endsOn)),
           style: text.bodySmall!.copyWith(color: Palette.body),
         ),
         Align(
@@ -184,7 +188,7 @@ class _MedicineReminderTile extends StatelessWidget {
           child: TextButton.icon(
             onPressed: busy ? null : () => onOn(r),
             icon: const Icon(Icons.edit_calendar_outlined, size: 18),
-            label: const Text('تعديل الأوقات'),
+            label: Text(l10n.reminders.editTimes),
           ),
         ),
       ],

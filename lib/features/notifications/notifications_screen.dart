@@ -5,6 +5,7 @@ import '../../app/theme.dart';
 import '../../core/formatting.dart';
 import '../../core/supabase.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 
 /// US-35: in-app notification list, newest first, live through Supabase Realtime.
 class NotificationsScreen extends StatelessWidget {
@@ -27,17 +28,17 @@ class NotificationsScreen extends StatelessWidget {
         .order('created_at', ascending: false)
         .limit(100);
     return Scaffold(
-      appBar: AppBar(title: const Text('الإشعارات')),
+      appBar: AppBar(title: Text(l10n.notifications.pageTitle)),
       body: StreamBuilder<List<Map<String, dynamic>>>(
         stream: stream,
         builder: (context, snap) {
           if (snap.hasError) {
-            return const EmptyState(icon: Icons.cloud_off, message: 'تعذر تحميل الإشعارات.');
+            return EmptyState(icon: Icons.cloud_off, message: l10n.notifications.loadFailed);
           }
           if (!snap.hasData) return const SkeletonList();
           final items = snap.data!;
           if (items.isEmpty) {
-            return const EmptyState(icon: Icons.notifications_none_rounded, message: 'لا توجد إشعارات.');
+            return EmptyState(icon: Icons.notifications_none_rounded, message: l10n.notifications.empty);
           }
           return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
             for (final n in items)
@@ -67,8 +68,8 @@ class NotificationsScreen extends StatelessWidget {
                         ),
                       ),
                   ]),
-                  title: n['title'] as String,
-                  subtitle: '${n['body']}\n${formatDayTime(parseTs(n['created_at']))}',
+                  title: l10n.notifications.title(n['title'] as String),
+                  subtitle: '${l10n.notifications.body('${n['body']}')}\n${formatDayTime(parseTs(n['created_at']))}',
                   trailing: const SizedBox.shrink(),
                   onTap: () => _open(context, n),
                 );

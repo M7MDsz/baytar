@@ -1,4 +1,5 @@
 import '../../core/formatting.dart';
+import '../../l10n/l10n.dart';
 
 /// US-42: a reminder the owner turned on for one medicine of a treatment note (`my_medication_reminders`).
 class MedicationReminder {
@@ -44,10 +45,10 @@ class MedicationReminder {
 }
 
 /// The codes `set_medication_reminder` raises, in the app's words.
-const reminderErrors = {
-  'note_not_found': 'لم نجد ملاحظة العلاج هذه في حسابك.',
-  'note_corrected': 'صحح الطبيب هذه الملاحظة. فعّل التذكير من الملاحظة الجديدة.',
-  'medicine_not_found': 'لم نجد هذا الدواء في ملاحظة العلاج.',
-  'bad_times': 'اختر من وقت واحد إلى ستة أوقات مختلفة.',
-  'bad_days': 'اختر مدة من يوم إلى ٩٠ يوماً.',
-};
+Map<String, String> get reminderErrors => {
+      'note_not_found': l10n.reminders.errorNoteNotFound,
+      'note_corrected': l10n.reminders.errorNoteCorrected,
+      'medicine_not_found': l10n.reminders.errorMedicineNotFound,
+      'bad_times': l10n.reminders.errorBadTimes,
+      'bad_days': l10n.reminders.errorBadDays,
+    };

@@ -11,7 +11,7 @@ final adminDashboardFeature = Feature(
     HomeTab(
       roles: {UserRole.admin},
       order: 20,
-      label: 'لوحة المتابعة',
+      label: (s) => s.common.tabDashboard,
       icon: Icons.insights_outlined,
       path: '/admin/dashboard',
       builder: (_) => const AdminDashboardScreen(),

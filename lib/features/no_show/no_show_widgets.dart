@@ -6,6 +6,7 @@ import '../../core/errors.dart';
 import '../../core/formatting.dart';
 import '../../core/session.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../booking/booking_screen.dart';
 import 'no_show.dart';
 import 'no_show_repository.dart';
@@ -52,11 +53,9 @@ class _NoShowButtonState extends State<NoShowButton> {
   Future<void> _report() async {
     final ok = await confirmDialog(
       context,
-      title: _owner ? 'الطبيب لم ينضم؟' : 'المالك لم ينضم؟',
-      message: _owner
-          ? 'ستُغلق الاستشارة كاستشارة فائتة ويصل للطبيب إشعار. يمكنك بعدها حجز موعد جديد للحالة نفسها.'
-          : 'ستُغلق الاستشارة كاستشارة فائتة ويصل للمالك إشعار بأنه يستطيع حجز موعد جديد.',
-      confirmLabel: 'إغلاق الاستشارة',
+      title: _owner ? l10n.noShow.vetDidNotJoinQuestion : l10n.noShow.ownerDidNotJoinQuestion,
+      message: _owner ? l10n.noShow.ownerReportMessage : l10n.noShow.vetReportMessage,
+      confirmLabel: l10n.noShow.closeConsultation,
       destructive: true,
     );
     if (!ok || !mounted) return;
@@ -64,7 +63,7 @@ class _NoShowButtonState extends State<NoShowButton> {
     try {
       await (widget.report ?? NoShowRepository().report)(widget.appointmentId);
       if (!mounted) return;
-      showSnack(context, _owner ? 'أُغلقت الاستشارة. يمكنك حجز موعد جديد.' : 'أُغلقت الاستشارة ووصل للمالك إشعار.');
+      showSnack(context, _owner ? l10n.noShow.ownerReported : l10n.noShow.vetReported);
       widget.onReported();
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e, noShowErrors), error: true);
@@ -89,7 +88,7 @@ class _NoShowButtonState extends State<NoShowButton> {
           onPressed: _busy ? null : _report,
           style: OutlinedButton.styleFrom(foregroundColor: Palette.danger),
           icon: const Icon(Icons.person_off_outlined),
-          label: Text(_owner ? 'الطبيب لم ينضم' : 'المالك لم ينضم'),
+          label: Text(_owner ? l10n.noShow.vetDidNotJoin : l10n.noShow.ownerDidNotJoin),
         ),
       );
     }
@@ -104,9 +103,7 @@ class _NoShowButtonState extends State<NoShowButton> {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: NoticeBanner(
-        _owner
-            ? 'إذا لم ينضم الطبيب، يمكنك إغلاق الاستشارة كفائتة من ${formatTime(opens)}.'
-            : 'إذا لم ينضم المالك، يمكنك إغلاق الاستشارة كفائتة من ${formatTime(opens)}.',
+        _owner ? l10n.noShow.ownerOpensAt(formatTime(opens)) : l10n.noShow.vetOpensAt(formatTime(opens)),
         icon: Icons.timer_outlined,
         tone: Tone.neutral,
       ),
@@ -132,9 +129,7 @@ class OwnerMissedBanner extends StatelessWidget {
     final vetMissed = noShowBy == 'vet';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       NoticeBanner(
-        vetMissed
-            ? 'لم ينضم الطبيب إلى الاستشارة في موعدها، فأُغلقت. نعتذر لك. حالتك ما زالت مفتوحة ويمكنك حجز موعد جديد الآن.'
-            : 'لم تنضم إلى الاستشارة في موعدها، فأغلقها الطبيب. حالتك ما زالت مفتوحة ويمكنك حجز موعد جديد الآن.',
+        vetMissed ? l10n.noShow.ownerVetMissed : l10n.noShow.ownerYouMissed,
         icon: Icons.person_off_outlined,
         tone: Tone.danger,
       ),
@@ -142,14 +137,14 @@ class OwnerMissedBanner extends StatelessWidget {
       FilledButton.icon(
         onPressed: () => context.push(bookingPath(vetId, vetName: vetName, caseId: caseId)),
         icon: const Icon(Icons.event_available_rounded),
-        label: Text(vetMissed ? 'موعد جديد مع الطبيب نفسه' : 'حجز موعد جديد'),
+        label: Text(vetMissed ? l10n.noShow.newWithSameVet : l10n.noShow.bookNew),
       ),
       if (vetMissed) ...[
         const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: () => context.go('/vets'),
           icon: const Icon(Icons.search_rounded),
-          label: const Text('اختيار طبيب آخر'),
+          label: Text(l10n.noShow.chooseAnotherVet),
         ),
       ],
     ]);
@@ -166,9 +161,7 @@ class VetMissedBanner extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: NoticeBanner(
-          noShowBy == 'vet'
-              ? 'أبلغ المالك أنك لم تنضم إلى هذه الاستشارة في موعدها، فأُغلقت كفائتة.'
-              : 'أُغلقت هذه الاستشارة كفائتة لأن المالك لم ينضم. وصله إشعار ويمكنه حجز موعد جديد.',
+          noShowBy == 'vet' ? l10n.noShow.vetYouMissed : l10n.noShow.vetOwnerMissed,
           icon: Icons.person_off_outlined,
           tone: Tone.neutral,
         ),

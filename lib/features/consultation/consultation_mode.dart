@@ -1,18 +1,29 @@
 import 'package:flutter/material.dart';
 
 import '../../core/formatting.dart';
+import '../../l10n/l10n.dart';
 
 /// US-15: how the owner takes part in a consultation. The names are the database values (`owner_mode`).
 enum ConsultationMode {
-  video('فيديو', 'صورة وصوت', Icons.videocam_rounded),
-  voice('صوت فقط', 'تُطفأ الكاميرا ويستمر الصوت', Icons.mic_rounded),
-  text('رسائل نصية', 'يُطفأ الصوت والكاميرا وتكملان بالكتابة', Icons.chat_bubble_outline_rounded);
+  video(Icons.videocam_rounded),
+  voice(Icons.mic_rounded),
+  text(Icons.chat_bubble_outline_rounded);
 
-  const ConsultationMode(this.label, this.hint, this.icon);
+  const ConsultationMode(this.icon);
 
-  final String label;
-  final String hint;
   final IconData icon;
+
+  String get label => switch (this) {
+        ConsultationMode.video => l10n.consultation.modeVideo,
+        ConsultationMode.voice => l10n.consultation.modeVoice,
+        ConsultationMode.text => l10n.consultation.modeText,
+      };
+
+  String get hint => switch (this) {
+        ConsultationMode.video => l10n.consultation.modeVideoHint,
+        ConsultationMode.voice => l10n.consultation.modeVoiceHint,
+        ConsultationMode.text => l10n.consultation.modeTextHint,
+      };
 
   /// Reads the database value; anything unknown is video, the mode every consultation starts in.
   static ConsultationMode parse(Object? raw) => values.firstWhere((m) => m.name == raw, orElse: () => video);
@@ -26,33 +37,27 @@ const maxConsultationMessage = 1000;
 
 /// What the veterinarian sees about the owner's current mode.
 String ownerModeCaption(ConsultationMode mode) => switch (mode) {
-      ConsultationMode.video => 'المالك يتواصل بالفيديو',
-      ConsultationMode.voice => 'المالك يتواصل بالصوت فقط',
-      ConsultationMode.text => 'المالك يتواصل بالرسائل النصية',
+      ConsultationMode.video => l10n.consultation.ownerOnVideo,
+      ConsultationMode.voice => l10n.consultation.ownerOnVoice,
+      ConsultationMode.text => l10n.consultation.ownerOnText,
     };
 
 /// The line the conversation shows when the owner changes mode.
-String modeChangeLine(ConsultationMode mode) => 'تحوّل المالك إلى: ${mode.label}';
+String modeChangeLine(ConsultationMode mode) => l10n.consultation.modeChangeLine(mode.label);
 
 /// Why [mode] cannot be used on this device right now, or null when it can. Text messages always work.
 String? modeUnavailableReason(ConsultationMode mode, {required bool hasCamera, required bool hasMicrophone}) {
   if (mode.usesCamera && !hasCamera) {
-    return 'الفيديو غير متاح: لا توجد كاميرا على هذا الجهاز أو لم يُسمح لبيطار باستخدامها. جرّب الصوت فقط أو الرسائل النصية.';
+    return l10n.consultation.videoUnavailable;
   }
   if (mode.usesMicrophone && !hasMicrophone) {
-    return 'الصوت غير متاح: لا يوجد ميكروفون أو لم يُسمح لبيطار باستخدامه. يمكنك المتابعة بالرسائل النصية.';
+    return l10n.consultation.voiceUnavailable;
   }
   return null;
 }
 
 /// The codes `set_consultation_mode` and `send_consultation_message` raise, in the app's words.
-const consultationChatErrors = {
-  'not_in_consultation': 'الاستشارة غير جارية الآن.',
-  'empty_message': 'اكتب رسالتك أولاً.',
-  'message_too_long': 'الرسالة طويلة، الحد ١٠٠٠ حرف.',
-  'owner_only': 'تغيير طريقة التواصل للمالك فقط.',
-  'bad_mode': 'طريقة التواصل غير معروفة.',
-};
+Map<String, String> get consultationChatErrors => l10n.consultation.chatErrors;
 
 /// One row of `consultation_messages`: a text message, or the owner's change of mode.
 class ConsultationMessage {

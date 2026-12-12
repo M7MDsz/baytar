@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/formatting.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../history/consultation_history.dart';
 import 'animal.dart';
 import 'animal_photo.dart';
@@ -25,9 +26,9 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('ملف الحيوان'), actions: [
+        appBar: AppBar(title: Text(l10n.animals.profileTitle), actions: [
           IconButton(
-            tooltip: 'تعديل',
+            tooltip: l10n.animals.edit,
             icon: const Icon(Icons.edit_outlined),
             onPressed: () async {
               final changed = await context.push<bool>('/animals/${widget.animalId}/edit');
@@ -54,20 +55,20 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
                 ]),
               ),
               InfoCard(children: [
-                InfoRow('النوع', a.speciesLabel),
-                InfoRow('السلالة', a.breed),
-                InfoRow('الجنس', a.sexLabel),
-                InfoRow('العمر', a.ageLabel),
-                InfoRow('تاريخ الميلاد', a.birthDate == null ? null : formatDate(a.birthDate!)),
-                InfoRow('الوزن', a.weightKg == null ? null : '${a.weightKg} كجم'),
-                InfoRow('حالات معروفة', a.conditions),
-                InfoRow('الحساسية', a.allergies),
+                InfoRow(l10n.animals.species, a.speciesLabel),
+                InfoRow(l10n.animals.breed, a.breed),
+                InfoRow(l10n.animals.sex, a.sexLabel),
+                InfoRow(l10n.animals.age, a.ageLabel),
+                InfoRow(l10n.animals.birthDate, a.birthDate == null ? null : formatDate(a.birthDate!)),
+                InfoRow(l10n.animals.weight, a.weightKg == null ? null : l10n.animals.weightKg(a.weightKg!)),
+                InfoRow(l10n.animals.knownConditions, a.conditions),
+                InfoRow(l10n.animals.allergies, a.allergies),
               ]),
-              const SectionTitle('سجل الاستشارات'),
+              SectionTitle(l10n.animals.consultationHistory),
               ListCard(
                 leading: const IconTile(Icons.history_rounded),
-                title: 'السجل الطبي',
-                subtitle: 'استشارات ${a.name} السابقة ونتائجها',
+                title: l10n.animals.medicalHistory,
+                subtitle: l10n.animals.pastConsultationsOf(a.name),
                 onTap: () => context.push(animalHistoryPath(a.id)),
               ),
             ]);

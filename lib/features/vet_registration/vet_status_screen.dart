@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/formatting.dart';
 import '../../core/supabase.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../notifications/notification_bell.dart';
 
 /// The veterinarian's verification status (US-31/US-32), or a prompt to finish registration.
@@ -12,7 +13,7 @@ class VetStatusScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('ملفي المهني'), actions: const [NotificationBell()]),
+        appBar: AppBar(title: Text(l10n.vetRegistration.profileTitle), actions: const [NotificationBell()]),
         body: AsyncView<Map<String, dynamic>?>(
           load: () => db.from('vet_profiles').select().eq('id', currentUserId!).maybeSingle(),
           builder: (context, v, _) {
@@ -21,20 +22,20 @@ class VetStatusScreen extends StatelessWidget {
                 const SizedBox(height: 100),
                 EmptyState(
                   icon: Icons.badge_outlined,
-                  message: 'لم تُرسل بيانات ترخيصك بعد.',
+                  message: l10n.vetRegistration.licenseNotSent,
                   action: FilledButton(
                     onPressed: () => context.push('/vet/profile/complete'),
-                    child: const Text('إكمال التسجيل'),
+                    child: Text(l10n.vetRegistration.completeRegistration),
                   ),
                 ),
               ]);
             }
             final status = v['status'] as String;
             final (icon, tone, text) = switch (status) {
-              'verified' => (Icons.verified, Tone.success, 'موثّق · يمكنك نشر المواعيد'),
-              'rejected' => (Icons.cancel_outlined, Tone.danger, 'مرفوض'),
-              'license_expired' => (Icons.event_busy, Tone.danger, 'انتهى الترخيص'),
-              _ => (Icons.hourglass_top, Tone.neutral, 'بانتظار التحقق'),
+              'verified' => (Icons.verified, Tone.success, l10n.vetRegistration.statusVerified),
+              'rejected' => (Icons.cancel_outlined, Tone.danger, l10n.vetRegistration.statusRejected),
+              'license_expired' => (Icons.event_busy, Tone.danger, l10n.vetRegistration.statusLicenseExpired),
+              _ => (Icons.hourglass_top, Tone.neutral, l10n.vetRegistration.statusPending),
             };
             final (soft, strong) = toneColors(tone);
             final textTheme = Theme.of(context).textTheme;
@@ -58,14 +59,14 @@ class VetStatusScreen extends StatelessWidget {
               if (status == 'rejected' && v['rejection_reason'] != null)
                 AppCard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('سبب الرفض', style: textTheme.titleSmall),
+                    Text(l10n.vetRegistration.rejectionReason, style: textTheme.titleSmall),
                     const SizedBox(height: 4),
                     Text(v['rejection_reason'] as String, style: textTheme.bodyMedium),
                   ]),
                 ),
               InfoCard(children: [
-                InfoRow('رقم الترخيص', v['license_number'] as String),
-                InfoRow('صالح حتى', formatDate(DateTime.parse(v['license_expiry'] as String))),
+                InfoRow(l10n.vetRegistration.licenseNumber, v['license_number'] as String),
+                InfoRow(l10n.vetRegistration.validUntil, formatDate(DateTime.parse(v['license_expiry'] as String))),
               ]),
             ]);
           },

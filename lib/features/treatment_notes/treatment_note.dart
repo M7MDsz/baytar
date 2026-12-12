@@ -1,4 +1,5 @@
 import '../../core/formatting.dart';
+import '../../l10n/l10n.dart';
 
 /// US-37: one prescribed medicine. Every field is required; the veterinarian writes them all (nothing is suggested or
 /// filled in by the AI).
@@ -29,30 +30,35 @@ class Medicine {
       ];
 }
 
-const medicineFieldLabels = ['اسم الدواء', 'الجرعة', 'عدد المرات', 'المدة'];
+List<String> get medicineFieldLabels => [
+      l10n.treatmentNotes.medicineName,
+      l10n.treatmentNotes.dose,
+      l10n.treatmentNotes.frequency,
+      l10n.treatmentNotes.duration,
+    ];
 
 /// Why a note cannot be issued yet, or null when it can: every medicine needs all four fields, and a note needs care
 /// instructions, a medicine, or both.
 String? noteProblem(String instructions, List<Medicine> medicines) {
   for (var i = 0; i < medicines.length; i++) {
     final missing = medicines[i].missing;
-    if (missing.isNotEmpty) return 'أكمل الدواء ${i + 1}: ${missing.join('، ')}.';
+    if (missing.isNotEmpty) return l10n.treatmentNotes.completeMedicine(i + 1, missing.join(l10n.common.listSeparator));
   }
   if (instructions.trim().isEmpty && medicines.isEmpty) {
-    return 'اكتب تعليمات العناية أو أضف دواءً واحداً على الأقل.';
+    return l10n.treatmentNotes.noteEmpty;
   }
   return null;
 }
 
 /// The codes `issue_treatment_note` raises, in the app's words.
-const treatmentNoteErrors = {
-  'not_responsible_vet': 'هذه الاستشارة ليست لك، فلا يمكنك إصدار ملاحظة لها.',
-  'consultation_not_started': 'تصدر ملاحظة العلاج بعد إجراء الاستشارة.',
-  'medicine_incomplete': 'أكمل اسم كل دواء وجرعته وعدد مراته ومدته.',
-  'note_empty': 'اكتب تعليمات العناية أو أضف دواءً واحداً على الأقل.',
-  'bad_correction': 'الملاحظة التي تصححها ليست من هذه الاستشارة.',
-  'bad_medicines': 'قائمة الأدوية غير صالحة (الحد ٢٠ دواءً).',
-};
+Map<String, String> get treatmentNoteErrors => {
+      'not_responsible_vet': l10n.treatmentNotes.errorNotResponsibleVet,
+      'consultation_not_started': l10n.treatmentNotes.errorNotStarted,
+      'medicine_incomplete': l10n.treatmentNotes.errorMedicineIncomplete,
+      'note_empty': l10n.treatmentNotes.noteEmpty,
+      'bad_correction': l10n.treatmentNotes.errorBadCorrection,
+      'bad_medicines': l10n.treatmentNotes.errorBadMedicines,
+    };
 
 /// An issued note, as `treatment_notes_for` returns it. Final: it is never edited, only corrected by a new note.
 class TreatmentNote {

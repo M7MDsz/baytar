@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/errors.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'treatment_note.dart';
 import 'treatment_note_card.dart';
 import 'treatment_notes_repository.dart';
@@ -56,7 +57,7 @@ class _TreatmentNotesSectionState extends State<TreatmentNotesSection> {
           if (!vet && notes.isEmpty) return const SizedBox.shrink();
           final replaced = correctedNoteIds(notes);
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const SectionTitle('ملاحظات العلاج'),
+            SectionTitle(l10n.treatmentNotes.sectionTitle),
             for (final n in notes)
               TreatmentNoteCard(
                 note: n,
@@ -65,15 +66,15 @@ class _TreatmentNotesSectionState extends State<TreatmentNotesSection> {
               ),
             if (vet) ...[
               if (snap.connectionState == ConnectionState.done && notes.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 8),
-                  child: NoticeBanner('لم تصدر ملاحظة علاج لهذه الاستشارة بعد.', tone: Tone.neutral),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: NoticeBanner(l10n.treatmentNotes.noNoteYet, tone: Tone.neutral),
                 ),
               FilledButton.tonalIcon(
                 style: tonalButton,
                 onPressed: () => _issue(),
                 icon: const Icon(Icons.medication_outlined),
-                label: const Text('إصدار ملاحظة علاج'),
+                label: Text(l10n.treatmentNotes.issueNote),
               ),
             ],
           ]);

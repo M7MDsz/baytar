@@ -9,6 +9,7 @@ import '../../core/navigation.dart';
 import '../../core/session.dart';
 import '../../core/supabase.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'consultation_api.dart';
 import 'consultation_chat.dart';
 import 'consultation_mode.dart';
@@ -137,8 +138,7 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
     } catch (_) {
       ok = false;
       if (!quiet && mounted) {
-        showSnack(context, 'تعذّر تشغيل الكاميرا أو الميكروفون. اسمح لبيطار باستخدامهما ثم أعد المحاولة من الأزرار.',
-            error: true);
+        showSnack(context, l10n.consultation.devicesFailed, error: true);
       }
     }
     return ok;
@@ -149,8 +149,7 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
       await action();
     } catch (_) {
       if (mounted) {
-        showSnack(context, 'تعذّر تشغيل الكاميرا أو الميكروفون. اسمح لبيطار باستخدامهما ثم أعد المحاولة من الأزرار.',
-            error: true);
+        showSnack(context, l10n.consultation.devicesFailed, error: true);
       }
     }
   }
@@ -184,7 +183,7 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
       if (mounted) {
         // Video needs the camera, voice the microphone: say which one is missing.
         final reason = modeUnavailableReason(next, hasCamera: !next.usesCamera, hasMicrophone: next.usesCamera);
-        showSnack(context, reason ?? 'تعذّر تغيير طريقة التواصل الآن.', error: true);
+        showSnack(context, reason ?? l10n.consultation.modeChangeFailed, error: true);
         setState(() => _switching = false);
       }
       return;
@@ -197,7 +196,7 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
         _chatOpen = next == ConsultationMode.text;
         _seenText = _textCount(_messages);
       });
-      showSnack(context, 'تكمل الاستشارة الآن: ${next.label}');
+      showSnack(context, l10n.consultation.continuingIn(next.label));
     } catch (e) {
       await _applyDevices(previous);
       if (mounted) showSnack(context, friendlyError(e, consultationChatErrors), error: true);
@@ -258,7 +257,7 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
   Widget build(BuildContext context) {
     if (_connecting || _error != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('الاستشارة')),
+        appBar: AppBar(title: Text(l10n.consultation.title)),
         body: _connecting
             ? Center(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -266,7 +265,7 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
                   const SizedBox(height: 20),
                   const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3)),
                   const SizedBox(height: 12),
-                  Text('جارٍ الاتصال...', style: Theme.of(context).textTheme.titleMedium),
+                  Text(l10n.consultation.connecting, style: Theme.of(context).textTheme.titleMedium),
                 ]),
               )
             : EmptyState(icon: Icons.videocam_off_outlined, message: _error!),
@@ -317,7 +316,7 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
                 top: 14,
                 start: 14,
                 child: _ModeChip(
-                  label: _isVet ? ownerModeCaption(_mode) : 'طريقتك: ${_mode.label}',
+                  label: _isVet ? ownerModeCaption(_mode) : l10n.consultation.yourMode(_mode.label),
                   icon: _mode.icon,
                 ),
               ),
@@ -358,33 +357,33 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
                         if (_isVet || _mode.usesMicrophone)
                           _RoundButton(
                             icon: micOn ? Icons.mic : Icons.mic_off,
-                            tooltip: micOn ? 'كتم الصوت' : 'تشغيل الصوت',
+                            tooltip: micOn ? l10n.consultation.mute : l10n.consultation.unmute,
                             onPressed: () => _setDevice(() async => local?.setMicrophoneEnabled(!micOn)),
                           ),
                         if (_isVet || _mode.usesCamera)
                           _RoundButton(
                             icon: camOn ? Icons.videocam : Icons.videocam_off,
-                            tooltip: camOn ? 'إيقاف الكاميرا' : 'تشغيل الكاميرا',
+                            tooltip: camOn ? l10n.consultation.cameraOff : l10n.consultation.cameraOn,
                             onPressed: () => _setDevice(() async => local?.setCameraEnabled(!camOn)),
                           ),
                         if (!_isVet)
                           _RoundButton(
                             icon: Icons.swap_horiz_rounded,
-                            tooltip: 'تغيير طريقة التواصل',
+                            tooltip: l10n.consultation.changeMode,
                             busy: _switching,
                             onPressed: _switching ? null : _changeMode,
                           ),
                         if (_isVet || _mode != ConsultationMode.text)
                           _RoundButton(
                             icon: _chatOpen ? Icons.speaker_notes_off_outlined : Icons.chat_bubble_outline_rounded,
-                            tooltip: _chatOpen ? 'إخفاء الرسائل' : 'الرسائل',
+                            tooltip: _chatOpen ? l10n.consultation.hideMessages : l10n.consultation.messages,
                             badge: unread,
                             onPressed: _toggleChat,
                           ),
                         if (widget.panelBuilder != null)
                           _RoundButton(
                             icon: Icons.assignment_outlined,
-                            tooltip: 'تفاصيل الحالة',
+                            tooltip: l10n.consultation.caseDetails,
                             onPressed: () => showModalBottomSheet<void>(
                               context: context,
                               isScrollControlled: true,
@@ -394,7 +393,7 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
                           ),
                         _RoundButton(
                           icon: Icons.call_end,
-                          tooltip: widget.endLabel ?? 'مغادرة',
+                          tooltip: widget.endLabel ?? l10n.consultation.leave,
                           color: Palette.danger,
                           onPressed: _leave,
                         ),
@@ -411,7 +410,7 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
               child: ConsultationChat(
                 messages: _messages,
                 myId: currentUserId,
-                otherLabel: _isVet ? 'المالك' : 'الطبيب',
+                otherLabel: _isVet ? l10n.consultation.owner : l10n.consultation.vet,
                 onSend: _send,
               ),
             ),
@@ -422,15 +421,15 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
 
   /// What the dark stage says when there is no video to show.
   String get _stageCaption {
-    if (_room.remoteParticipants.isEmpty) return 'بانتظار انضمام الطرف الآخر...';
+    if (_room.remoteParticipants.isEmpty) return l10n.consultation.waitingForOther;
     if (!_isVet) {
       return switch (_mode) {
-        ConsultationMode.voice => 'مكالمة صوتية مع الطبيب',
-        ConsultationMode.text => 'متصل بالطبيب · تكملان بالرسائل',
-        ConsultationMode.video => 'الطبيب متصل، والكاميرا لديه مطفأة',
+        ConsultationMode.voice => l10n.consultation.voiceCallWithVet,
+        ConsultationMode.text => l10n.consultation.textWithVet,
+        ConsultationMode.video => l10n.consultation.vetCameraOff,
       };
     }
-    return _mode == ConsultationMode.video ? 'المالك متصل، والكاميرا لديه مطفأة' : ownerModeCaption(_mode);
+    return _mode == ConsultationMode.video ? l10n.consultation.ownerCameraOff : ownerModeCaption(_mode);
   }
 
   /// Who the user is waiting for: the veterinarian for an owner, the animal for a veterinarian.
@@ -483,7 +482,7 @@ class _RoundButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 6),
         child: Badge(
           isLabelVisible: badge > 0,
-          label: Text(arabicDigits(badge)),
+          label: Text(localDigits(badge)),
           backgroundColor: Palette.alert,
           child: IconButton.filled(
             tooltip: tooltip,

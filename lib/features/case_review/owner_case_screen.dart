@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/formatting.dart';
 import '../../core/supabase.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../cases/case_record.dart';
 import '../cases/cases_repository.dart';
 import '../outcomes/outcome.dart';
@@ -38,7 +39,7 @@ class _OwnerCaseScreenState extends State<OwnerCaseScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('تفاصيل الحالة')),
+        appBar: AppBar(title: Text(l10n.caseReview.caseDetails)),
         body: AsyncView<(CaseRecord, List<InfoRequest>, List<Referral>)>(
           key: _key,
           load: _load,
@@ -50,9 +51,9 @@ class _OwnerCaseScreenState extends State<OwnerCaseScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Align(alignment: AlignmentDirectional.centerStart, child: SpeciesAvatar(c.animalSpecies, radius: 30)),
                   const SizedBox(height: 4),
-                  InfoRow('رقم الحالة', c.caseNumber),
-                  InfoRow('الحيوان', c.animalName),
-                  InfoRow('أُرسلت', c.submittedAt == null ? null : formatDayTime(c.submittedAt!)),
+                  InfoRow(l10n.caseReview.caseNumber, c.caseNumber),
+                  InfoRow(l10n.caseReview.animal, c.animalName),
+                  InfoRow(l10n.caseReview.sentAt, c.submittedAt == null ? null : formatDayTime(c.submittedAt!)),
                 ]),
               ),
               for (final r in referrals) ReferralCard(referral: r),
@@ -69,22 +70,22 @@ class _OwnerCaseScreenState extends State<OwnerCaseScreen> {
                               setState(() => _key = UniqueKey());
                             },
                             icon: const Icon(Icons.reply_rounded),
-                            label: const Text('الرد'),
+                            label: Text(l10n.caseReview.reply),
                           ),
                         )
                       : null,
                 ),
-              const SectionTitle('الوصف'),
+              SectionTitle(l10n.caseReview.description),
               AppCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text(
-                    (c.description ?? '').isEmpty ? 'لا يوجد وصف مكتوب.' : c.description!,
+                    (c.description ?? '').isEmpty ? l10n.caseReview.noWrittenDescription : c.description!,
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
                   if (c.voicePath != null) ...[const SizedBox(height: 12), VoicePlayer(note: VoiceNote.remote(c.voicePath!))],
                 ]),
               ),
-              const SectionTitle('المرفقات'),
+              SectionTitle(l10n.caseReview.attachments),
               AppCard(child: MediaGallery(items: c.media)),
             ]);
           },

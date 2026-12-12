@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import '../../core/errors.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import '../voice/model/transcript_label.dart';
 import '../voice/voice_note.dart';
 import '../voice/voice_player.dart';
@@ -76,18 +77,16 @@ class _SummaryReviewPanelState extends State<SummaryReviewPanel> {
     final accept = action == ReviewAction.accept;
     final confirmed = await confirmDialog(
       context,
-      title: accept ? 'قبول الملخص؟' : 'تجاهل الملخص؟',
-      message: accept
-          ? 'سيُسجَّل أنك راجعت الملخص ووجدته مطابقاً لوصف المالك. يبقى الملخص استرشادياً وليس تشخيصاً، ولا يمكن تغيير القرار بعد ذلك.'
-          : 'لن يُعرض الملخص بعد ذلك، ويبقى وصف المالك الأصلي كما هو. لا يمكن تغيير القرار بعد ذلك.',
-      confirmLabel: accept ? 'قبول الملخص' : 'تجاهل الملخص',
+      title: accept ? l10n.summary.acceptTitle : l10n.summary.disregardTitle,
+      message: accept ? l10n.summary.acceptMessage : l10n.summary.disregardMessage,
+      confirmLabel: accept ? l10n.summary.acceptConfirm : l10n.summary.disregardConfirm,
       destructive: !accept,
     );
     if (!confirmed || !mounted) return;
     setState(() => _busy = true);
     try {
       await _repo.review(widget.caseId, action);
-      if (mounted) showSnack(context, accept ? 'تم قبول الملخص.' : 'تم تجاهل الملخص.');
+      if (mounted) showSnack(context, accept ? l10n.summary.acceptedSnack : l10n.summary.disregardedSnack);
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e, summaryReviewErrors), error: true);
     } finally {
@@ -103,7 +102,7 @@ class _SummaryReviewPanelState extends State<SummaryReviewPanel> {
     if (content == null) return;
     final saved = await editSummary(context, caseId: widget.caseId, content: content);
     if (!saved || !mounted) return;
-    showSnack(context, 'تم حفظ تعديل الملخص.');
+    showSnack(context, l10n.summary.editSaved);
     await _load();
   }
 
@@ -118,7 +117,7 @@ class _SummaryReviewPanelState extends State<SummaryReviewPanel> {
     final d = _data;
     const motion = Duration(milliseconds: 300);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const SectionTitle('وصف المالك الأصلي'),
+      SectionTitle(l10n.summary.originalDescription),
       _OriginalCard(
         description: d?.description ?? widget.description,
         voicePath: d?.voicePath ?? widget.voicePath,
@@ -168,7 +167,7 @@ class _SummaryReviewPanelState extends State<SummaryReviewPanel> {
         OutlinedButton.icon(
           onPressed: _busy ? null : _edit,
           icon: const Icon(Icons.edit_outlined),
-          label: Text(d.edited ? 'تعديل الملخص مرة أخرى' : 'تعديل الملخص'),
+          label: Text(d.edited ? l10n.summary.editAgain : l10n.summary.editSummary),
         ),
         const SizedBox(height: 10),
         SummaryDecisionButtons(
@@ -178,7 +177,7 @@ class _SummaryReviewPanelState extends State<SummaryReviewPanel> {
         ),
         const SizedBox(height: 8),
         Text(
-          'القبول يعني أن الملخص يطابق وصف المالك، وليس تشخيصاً.',
+          l10n.summary.acceptMeans,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
         ),
@@ -210,10 +209,10 @@ class _OriginalCard extends StatelessWidget {
         Row(children: [
           const Icon(Icons.format_quote_rounded, size: 18, color: Palette.muted),
           const SizedBox(width: 6),
-          Expanded(child: Text('كما أرسله المالك، دون تعديل', style: text.bodySmall)),
+          Expanded(child: Text(l10n.summary.asSentByOwner, style: text.bodySmall)),
         ]),
         const SizedBox(height: 8),
-        Text(written.isEmpty ? 'لا يوجد وصف مكتوب.' : written, style: text.bodyLarge),
+        Text(written.isEmpty ? l10n.summary.noWrittenDescription : written, style: text.bodyLarge),
         if (voicePath != null) ...[const SizedBox(height: 12), VoicePlayer(note: VoiceNote.remote(voicePath!))],
         if (label != TranscriptLabel.none) ...[
           const SizedBox(height: 14),
@@ -222,12 +221,12 @@ class _OriginalCard extends StatelessWidget {
           Row(children: [
             const Icon(Icons.notes_rounded, size: 20, color: Palette.juniper),
             const SizedBox(width: 8),
-            Expanded(child: Text('نص التسجيل', style: text.titleSmall)),
+            Expanded(child: Text(l10n.summary.transcript, style: text.titleSmall)),
             StatusPill(label.text, tone: tone, icon: icon),
           ]),
           const SizedBox(height: 8),
           Text(
-            transcript ?? 'لا يوجد نص لهذا التسجيل. استمع إلى التسجيل الصوتي.',
+            transcript ?? l10n.summary.noTranscript,
             style: transcript == null ? text.bodyMedium!.copyWith(color: Palette.muted) : text.bodyMedium,
           ),
         ],
@@ -298,7 +297,7 @@ class _Loading extends StatelessWidget {
         child: Row(children: [
           const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)),
           const SizedBox(width: 12),
-          Text('جارٍ تحميل الملخص…', style: Theme.of(context).textTheme.bodyMedium),
+          Text(l10n.summary.loading, style: Theme.of(context).textTheme.bodyMedium),
         ]),
       );
 }
@@ -317,7 +316,7 @@ class _LoadError extends StatelessWidget {
           child: TextButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('إعادة المحاولة'),
+            label: Text(l10n.common.retry),
           ),
         ),
       ]);
@@ -336,11 +335,11 @@ class SummaryDecisionButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accept = BusyButton(busy: busy, onPressed: onAccept, label: 'قبول الملخص', icon: Icons.check_rounded);
+    final accept = BusyButton(busy: busy, onPressed: onAccept, label: l10n.summary.acceptButton, icon: Icons.check_rounded);
     final disregard = OutlinedButton.icon(
       onPressed: busy ? null : onDisregard,
       icon: const Icon(Icons.visibility_off_outlined),
-      label: const Text('تجاهل الملخص'),
+      label: Text(l10n.summary.disregardButton),
     );
     return LayoutBuilder(
       builder: (context, c) => c.maxWidth < minRowWidth

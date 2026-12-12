@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app/theme.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'model/transcript_label.dart';
 import 'transcript_repository.dart';
 import 'transcript_state.dart';
@@ -149,9 +150,9 @@ class TranscriptField extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('جارٍ تحويل الصوت إلى نص…', style: text.titleSmall!.copyWith(color: Palette.juniper)),
+                Text(l10n.voice.transcribing, style: text.titleSmall!.copyWith(color: Palette.juniper)),
                 const SizedBox(height: 2),
-                Text('يجهز النص عادةً خلال 30 ثانية، ويمكنك متابعة تعبئة الحالة.', style: text.bodySmall),
+                Text(l10n.voice.transcribingHint, style: text.bodySmall),
               ]),
             ),
           ]),
@@ -162,7 +163,7 @@ class TranscriptField extends StatelessWidget {
           Row(children: [
             const Icon(Icons.notes_rounded, size: 20, color: Palette.juniper),
             const SizedBox(width: 8),
-            Expanded(child: Text('نص التسجيل', style: text.titleSmall)),
+            Expanded(child: Text(l10n.voice.transcript, style: text.titleSmall)),
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 260),
               transitionBuilder: (child, animation) => FadeTransition(
@@ -183,9 +184,9 @@ class TranscriptField extends StatelessWidget {
             minLines: 2,
             maxLines: 8,
             maxLength: 4000,
-            textDirection: TextDirection.rtl,
-            decoration: const InputDecoration(
-              helperText: 'راجع النص وصحّح ما يلزم قبل الإرسال. التسجيل الأصلي يبقى مرفقاً للطبيب.',
+            textDirection: l10n.isEnglish ? null : TextDirection.rtl,
+            decoration: InputDecoration(
+              helperText: l10n.voice.transcriptHelper,
               helperMaxLines: 2,
             ),
           ),
@@ -195,21 +196,21 @@ class TranscriptField extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: onSaveCorrection,
                 icon: const Icon(Icons.check_rounded),
-                label: const Text('حفظ التصحيح'),
+                label: Text(l10n.voice.saveCorrection),
               ),
             ),
         ]);
       case TranscriptPhase.failed when controller.noSound:
         // Nothing was heard: trying again would send the same silence, so ask for a new recording instead.
-        return const NoticeBanner(
-          'لم يُسمع أي صوت في التسجيل. تأكد أن الميكروفون يعمل وغير مكتوم، ثم احذف التسجيل وسجّل من جديد.',
+        return NoticeBanner(
+          l10n.voice.noSound,
           icon: Icons.mic_off_rounded,
           tone: Tone.danger,
         );
       case TranscriptPhase.failed:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const NoticeBanner(
-            'تعذّر تحويل التسجيل إلى نص هذه المرة. لا بأس، يمكنك إرسال الحالة وسيصل للطبيب التسجيل الصوتي فقط.',
+          NoticeBanner(
+            l10n.voice.transcribeFailed,
             icon: Icons.info_outline_rounded,
             tone: Tone.neutral,
           ),
@@ -218,7 +219,7 @@ class TranscriptField extends StatelessWidget {
             child: TextButton.icon(
               onPressed: onTranscribe,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('إعادة المحاولة'),
+              label: Text(l10n.common.retry),
             ),
           ),
         ]);
@@ -226,7 +227,7 @@ class TranscriptField extends StatelessWidget {
         return OutlinedButton.icon(
           onPressed: onTranscribe,
           icon: const Icon(Icons.text_snippet_outlined),
-          label: const Text('تحويل التسجيل إلى نص'),
+          label: Text(l10n.voice.transcribe),
         );
     }
   }

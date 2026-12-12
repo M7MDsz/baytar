@@ -4,6 +4,7 @@ import '../../app/theme.dart';
 import '../../core/errors.dart';
 import '../../core/formatting.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'rating.dart';
 import 'ratings_repository.dart';
 import 'star_rating.dart';
@@ -34,7 +35,7 @@ class _RatingSectionState extends State<RatingSection> {
 
   Future<void> _send() async {
     if (_stars == 0) {
-      showSnack(context, 'اختر عدد النجوم أولاً.', error: true);
+      showSnack(context, l10n.ratings.chooseStarsFirst, error: true);
       return;
     }
     setState(() => _busy = true);
@@ -42,7 +43,7 @@ class _RatingSectionState extends State<RatingSection> {
       final submit = widget.submit ?? (s, c) => RatingsRepository().rate(widget.appointmentId, s, c);
       await submit(_stars, _comment.text);
       if (!mounted) return;
-      showSnack(context, 'شكراً، وصل تقييمك.');
+      showSnack(context, l10n.ratings.thanks);
       setState(() => _rating = _fetch());
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e, ratingErrors), error: true);
@@ -69,7 +70,7 @@ class _RatingSectionState extends State<RatingSection> {
             alignment: Alignment.topCenter,
             child: switch (r.state) {
               RatingState.rated => SectionCard(
-                  title: 'تقييمك',
+                  title: l10n.ratings.yourRating,
                   icon: Icons.star_outline_rounded,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     StarRow(r.stars ?? 0, size: 26),
@@ -79,20 +80,19 @@ class _RatingSectionState extends State<RatingSection> {
                     ],
                     if (r.ratedAt != null) ...[
                       const SizedBox(height: 6),
-                      Text('قيّمتها يوم ${formatDay(r.ratedAt!)}', style: text.bodySmall),
+                      Text(l10n.ratings.ratedOn(formatDay(r.ratedAt!)), style: text.bodySmall),
                     ],
                   ]),
                 ),
-              RatingState.closed => const Padding(
-                  padding: EdgeInsets.only(top: 12),
-                  child: NoticeBanner('انتهت مدة تقييم هذه الاستشارة (١٤ يوماً بعدها).', tone: Tone.neutral,
-                      icon: Icons.star_border_rounded),
+              RatingState.closed => Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: NoticeBanner(l10n.ratings.closed, tone: Tone.neutral, icon: Icons.star_border_rounded),
                 ),
               _ => SectionCard(
-                  title: 'كيف كانت الاستشارة؟',
+                  title: l10n.ratings.howWasIt,
                   icon: Icons.star_outline_rounded,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text('يساعد تقييمك المالكين الآخرين على اختيار طبيبهم.', style: text.bodyMedium!.copyWith(color: Palette.muted)),
+                    Text(l10n.ratings.helpsOthers, style: text.bodyMedium!.copyWith(color: Palette.muted)),
                     const SizedBox(height: 8),
                     Center(child: StarRatingInput(value: _stars, onChanged: (v) => setState(() => _stars = v))),
                     const SizedBox(height: 8),
@@ -101,13 +101,17 @@ class _RatingSectionState extends State<RatingSection> {
                       minLines: 2,
                       maxLines: 4,
                       maxLength: maxRatingComment,
-                      decoration: const InputDecoration(labelText: 'تعليق (اختياري)', hintText: 'يظهر في ملف الطبيب باسمك الأول فقط'),
+                      decoration: InputDecoration(labelText: l10n.ratings.commentLabel, hintText: l10n.ratings.commentHint),
                     ),
                     const SizedBox(height: 4),
-                    BusyButton(busy: _busy, onPressed: _send, label: 'إرسال التقييم'),
+                    BusyButton(busy: _busy, onPressed: _send, label: l10n.ratings.send),
                     if (r.closesAt != null) ...[
                       const SizedBox(height: 6),
-                      Text('متاح حتى ${formatDay(r.closesAt!)}، مرة واحدة.', textAlign: TextAlign.center, style: text.bodySmall),
+                      Text(
+                        l10n.ratings.availableUntil(formatDay(r.closesAt!)),
+                        textAlign: TextAlign.center,
+                        style: text.bodySmall,
+                      ),
                     ],
                   ]),
                 ),

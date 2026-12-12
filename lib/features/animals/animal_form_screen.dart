@@ -9,6 +9,7 @@ import '../../core/navigation.dart';
 import '../../core/storage.dart';
 import '../../core/validators.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'animal.dart';
 import 'animal_photo.dart';
 import 'animals_repository.dart';
@@ -77,7 +78,7 @@ class _AnimalFormScreenState extends State<AnimalFormScreen> {
     if (file == null) return;
     final ext = extensionOf(file.name);
     if (!['jpg', 'jpeg', 'png'].contains(ext)) {
-      if (mounted) showSnack(context, 'الصورة يجب أن تكون JPG أو PNG', error: true);
+      if (mounted) showSnack(context, l10n.animals.photoFormat, error: true);
       return;
     }
     setState(() => _newPhoto = file);
@@ -109,7 +110,10 @@ class _AnimalFormScreenState extends State<AnimalFormScreen> {
           'species': _species,
           'sex': _sex,
           'breed': _trimmed(_breed),
-          'birth_date': _birthDate == null ? null : formatDate(_birthDate!).replaceAll('/', '-'),
+          // The database's yyyy-MM-dd in both languages (formatDate shows «Dec 12, 2026» in English).
+          'birth_date': _birthDate == null
+              ? null
+              : dateFormat('yyyy-MM-dd', 'yyyy-MM-dd', localized: false).format(_birthDate!.toLocal()),
           'age_years': _birthDate == null ? num.parse(_age.text.trim()) : null,
           'weight_kg': _trimmed(_weight) == null ? null : num.parse(_weight.text.trim()),
           'conditions': _trimmed(_conditions),
@@ -117,7 +121,7 @@ class _AnimalFormScreenState extends State<AnimalFormScreen> {
         },
       );
       if (!mounted) return;
-      showSnack(context, _editing ? 'تم حفظ التغييرات' : 'تم حفظ ملف الحيوان');
+      showSnack(context, _editing ? l10n.animals.changesSaved : l10n.animals.profileSaved);
       context.leave('/animals', true);
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e), error: true);
@@ -138,7 +142,7 @@ class _AnimalFormScreenState extends State<AnimalFormScreen> {
   Widget build(BuildContext context) {
     const gap = SizedBox(height: 14);
     return Scaffold(
-      appBar: AppBar(title: Text(_editing ? 'تعديل ملف الحيوان' : 'حيوان جديد')),
+      appBar: AppBar(title: Text(_editing ? l10n.animals.editProfile : l10n.animals.newAnimal)),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : Form(
@@ -170,7 +174,7 @@ class _AnimalFormScreenState extends State<AnimalFormScreen> {
                 TextButton.icon(
                   onPressed: _pickPhoto,
                   icon: const Icon(Icons.photo_camera_outlined),
-                  label: const Text('صورة الحيوان (اختياري)'),
+                  label: Text(l10n.animals.photoOptional),
                 ),
                 const SizedBox(height: 4),
                 AppCard(
@@ -178,27 +182,30 @@ class _AnimalFormScreenState extends State<AnimalFormScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     TextFormField(
                       controller: _name,
-                      decoration: InputDecoration(labelText: requiredLabel('الاسم')),
-                      validator: (v) => requiredText(v, 'اسم الحيوان'),
+                      decoration: InputDecoration(labelText: requiredLabel(l10n.animals.name)),
+                      validator: (v) => requiredText(v, l10n.animals.nameField),
                     ),
                     gap,
                     DropdownButtonFormField<String>(
                       initialValue: _species,
-                      decoration: InputDecoration(labelText: requiredLabel('النوع')),
+                      decoration: InputDecoration(labelText: requiredLabel(l10n.animals.species)),
                       items: [
                         for (final e in speciesLabels.entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
                       ],
                       onChanged: (v) => setState(() => _species = v),
-                      validator: (v) => requiredChoice(v, 'نوع الحيوان'),
+                      validator: (v) => requiredChoice(v, l10n.animals.speciesField),
                     ),
                     gap,
-                    TextFormField(controller: _breed, decoration: const InputDecoration(labelText: 'السلالة')),
+                    TextFormField(controller: _breed, decoration: InputDecoration(labelText: l10n.animals.breed)),
                     gap,
                     FormField<String>(
                       initialValue: _sex,
-                      validator: (_) => requiredChoice(_sex, 'الجنس'),
+                      validator: (_) => requiredChoice(_sex, l10n.animals.sex),
                       builder: (field) => InputDecorator(
-                        decoration: InputDecoration(labelText: requiredLabel('الجنس'), errorText: field.errorText),
+                        decoration: InputDecoration(
+                          labelText: requiredLabel(l10n.animals.sex),
+                          errorText: field.errorText,
+                        ),
                         child: SegmentedButton<String>(
                           emptySelectionAllowed: true,
                           segments: [
@@ -223,29 +230,29 @@ class _AnimalFormScreenState extends State<AnimalFormScreen> {
                               ),
                               onPressed: _pickBirthDate,
                               icon: const Icon(Icons.cake_outlined),
-                              label: Text(_birthDate == null ? 'تاريخ الميلاد' : formatDate(_birthDate!)),
+                              label: Text(_birthDate == null ? l10n.animals.birthDate : formatDate(_birthDate!)),
                             ),
                           ),
                           if (_birthDate != null)
                             IconButton(
-                              tooltip: 'مسح التاريخ',
+                              tooltip: l10n.animals.clearDate,
                               onPressed: () => setState(() => _birthDate = null),
                               icon: const Icon(Icons.close),
                             ),
-                          const Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('أو')),
+                          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(l10n.animals.or)),
                           Expanded(
                             child: TextFormField(
                               controller: _age,
                               enabled: _birthDate == null,
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              decoration: const InputDecoration(labelText: 'العمر بالسنوات'),
+                              decoration: InputDecoration(labelText: l10n.animals.ageInYears),
                             ),
                           ),
                         ]),
                         Padding(
                           padding: const EdgeInsets.only(top: 6),
                           child: Text(
-                            field.errorText ?? 'العمر أو تاريخ الميلاد مطلوب *',
+                            field.errorText ?? l10n.animals.ageOrBirthDateRequired,
                             style: TextStyle(
                               fontSize: 12,
                               color: field.hasError
@@ -260,21 +267,25 @@ class _AnimalFormScreenState extends State<AnimalFormScreen> {
                     TextFormField(
                       controller: _weight,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'الوزن (كجم)'),
-                      validator: (v) => optionalPositiveNumber(v, 'الوزن'),
+                      decoration: InputDecoration(labelText: l10n.animals.weightInKg),
+                      validator: (v) => optionalPositiveNumber(v, l10n.animals.weight),
                     ),
                     gap,
                     TextFormField(
                       controller: _conditions,
                       maxLines: 2,
-                      decoration: const InputDecoration(labelText: 'أمراض أو حالات معروفة'),
+                      decoration: InputDecoration(labelText: l10n.animals.conditions),
                     ),
                     gap,
-                    TextFormField(controller: _allergies, maxLines: 2, decoration: const InputDecoration(labelText: 'الحساسية')),
+                    TextFormField(
+                      controller: _allergies,
+                      maxLines: 2,
+                      decoration: InputDecoration(labelText: l10n.animals.allergies),
+                    ),
                   ]),
                 ),
                 const SizedBox(height: 20),
-                BusyButton(busy: _saving, onPressed: _save, label: 'حفظ'),
+                BusyButton(busy: _saving, onPressed: _save, label: l10n.animals.save),
               ]),
             ),
     );

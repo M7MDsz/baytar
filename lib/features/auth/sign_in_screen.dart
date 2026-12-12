@@ -6,6 +6,8 @@ import '../../app/theme.dart';
 import '../../core/errors.dart';
 import '../../core/session.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/language_switch.dart';
 import 'auth_repository.dart';
 import 'auth_validators.dart';
 
@@ -23,10 +25,12 @@ class _SignInScreenState extends State<SignInScreen> {
   final _password = TextEditingController();
   bool _busy = false;
   bool _hidden = true;
-  String? _error;
+
+  /// The messages are read again on every build, so they follow the language switch on this page.
+  String Function()? _error;
 
   /// US-40: shown after a password reset.
-  String? _success;
+  String Function()? _success;
 
   Future<void> _forgotPassword() async {
     final email = await context.push<String>('/forgot-password');
@@ -35,21 +39,22 @@ class _SignInScreenState extends State<SignInScreen> {
       _email.text = email;
       _password.clear();
       _error = null;
-      _success = 'تم تغيير كلمة المرور وتسجيل الخروج من كل الأجهزة. سجّل الدخول بكلمة المرور الجديدة.';
+      _success = () => l10n.auth.passwordChanged;
     });
   }
 
   @override
   void initState() {
     super.initState();
-    _error = Session.instance.takeNotice();
+    final notice = Session.instance.takeNotice();
+    if (notice != null) _error = () => notice;
     Session.instance.addListener(_onSession);
   }
 
   /// Shows why the app signed the user out (QA L-4), also when this screen never left.
   void _onSession() {
     final notice = Session.instance.takeNotice();
-    if (notice != null && mounted) setState(() => _error = notice);
+    if (notice != null && mounted) setState(() => _error = () => notice);
   }
 
   Future<void> _submit() async {
@@ -66,14 +71,14 @@ class _SignInScreenState extends State<SignInScreen> {
       if (e.reason == 'email_not_confirmed') {
         context.push('/verify-email?email=${Uri.encodeComponent(_email.text.trim())}');
       } else {
-        setState(() => _error = switch (e.reason) {
-              'locked' => 'تم إيقاف تسجيل الدخول لهذا الحساب مؤقتاً بعد 5 محاولات خاطئة. حاول بعد 15 دقيقة.',
-              'unreachable' => 'تعذّر الوصول إلى خادم بيطار. تأكد من اتصال الإنترنت ثم حاول مرة أخرى.',
-              _ => 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
+        setState(() => _error = () => switch (e.reason) {
+              'locked' => l10n.auth.signInLocked,
+              'unreachable' => l10n.auth.serverUnreachable,
+              _ => l10n.auth.wrongCredentials,
             });
       }
     } catch (e) {
-      if (mounted) setState(() => _error = friendlyError(e));
+      if (mounted) setState(() => _error = () => friendlyError(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -95,7 +100,15 @@ class _SignInScreenState extends State<SignInScreen> {
           child: Form(
             key: _form,
             child: ListView(padding: EdgeInsets.zero, children: [
-              const _Hero(),
+              // The language switch sits on the header, where a first-time user sees it before anything else.
+              const Stack(fit: StackFit.passthrough, children: [
+                _Hero(),
+                PositionedDirectional(
+                  top: 0,
+                  end: 0,
+                  child: SafeArea(minimum: EdgeInsets.all(12), child: LanguageToggle(onDark: true)),
+                ),
+              ]),
               Transform.translate(
                 offset: const Offset(0, -44),
                 child: Entrance(
@@ -110,9 +123,9 @@ class _SignInScreenState extends State<SignInScreen> {
                             controller: _email,
                             keyboardType: TextInputType.emailAddress,
                             textDirection: TextDirection.ltr,
-                            decoration: const InputDecoration(
-                              labelText: 'البريد الإلكتروني',
-                              prefixIcon: Icon(Icons.mail_outline),
+                            decoration: InputDecoration(
+                              labelText: l10n.auth.email,
+                              prefixIcon: const Icon(Icons.mail_outline),
                             ),
                             validator: validateEmail,
                           ),
@@ -122,48 +135,48 @@ class _SignInScreenState extends State<SignInScreen> {
                             obscureText: _hidden,
                             textDirection: TextDirection.ltr,
                             decoration: InputDecoration(
-                              labelText: 'كلمة المرور',
+                              labelText: l10n.auth.password,
                               prefixIcon: const Icon(Icons.lock_outline),
                               suffixIcon: IconButton(
-                                tooltip: _hidden ? 'إظهار' : 'إخفاء',
+                                tooltip: _hidden ? l10n.auth.showPassword : l10n.auth.hidePassword,
                                 onPressed: () => setState(() => _hidden = !_hidden),
                                 icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),
                               ),
                             ),
-                            validator: (v) => (v ?? '').isEmpty ? 'أدخل كلمة المرور' : null,
+                            validator: (v) => (v ?? '').isEmpty ? l10n.auth.enterPassword : null,
                             onFieldSubmitted: (_) => _submit(),
                           ),
                           Align(
                             alignment: AlignmentDirectional.centerEnd,
                             child: TextButton(
                               onPressed: _forgotPassword,
-                              child: const Text('نسيت كلمة المرور؟'),
+                              child: Text(l10n.auth.forgotPassword),
                             ),
                           ),
                           if (_success != null && _error == null)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 12),
-                              child: NoticeBanner(_success!, tone: Tone.success, icon: Icons.check_circle_outline),
+                              child: NoticeBanner(_success!(), tone: Tone.success, icon: Icons.check_circle_outline),
                             ),
                           if (_error != null)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 12),
-                              child: NoticeBanner(_error!, tone: Tone.danger, icon: Icons.error_outline),
+                              child: NoticeBanner(_error!(), tone: Tone.danger, icon: Icons.error_outline),
                             ),
-                          BusyButton(busy: _busy, onPressed: _submit, label: 'تسجيل الدخول'),
+                          BusyButton(busy: _busy, onPressed: _submit, label: l10n.auth.signIn),
                         ]),
                       ),
                       const SizedBox(height: 22),
                       OutlinedButton.icon(
                         onPressed: () => context.push('/sign-up'),
                         icon: const Icon(Icons.pets),
-                        label: const Text('إنشاء حساب مالك حيوان'),
+                        label: Text(l10n.auth.signUpAsOwner),
                       ),
                       const SizedBox(height: 6),
                       TextButton.icon(
                         onPressed: () => context.push('/register/vet'),
                         icon: const Icon(Icons.medical_services_outlined, size: 20),
-                        label: const Text('أنا طبيب بيطري، أريد التسجيل'),
+                        label: Text(l10n.auth.registerAsVet),
                       ),
                     ]),
                   ),
@@ -221,9 +234,9 @@ class _Hero extends StatelessWidget {
             Entrance(
               index: 2,
               child: Column(children: [
-                Text('بيطار', style: text.displaySmall!.copyWith(color: Colors.white)),
+                Text(l10n.common.appName, style: text.displaySmall!.copyWith(color: Colors.white)),
                 const SizedBox(height: 2),
-                Text('طبيبك البيطري عن بُعد', style: text.bodyLarge!.copyWith(color: Colors.white.withValues(alpha: 0.85))),
+                Text(l10n.auth.tagline, style: text.bodyLarge!.copyWith(color: Colors.white.withValues(alpha: 0.85))),
               ]),
             ),
           ]),

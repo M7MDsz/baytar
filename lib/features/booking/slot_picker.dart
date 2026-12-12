@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../core/errors.dart';
 import '../../core/formatting.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
 import 'booking_repository.dart';
 
 /// A veterinarian's free slots grouped by day; exactly one can be selected.
@@ -74,7 +75,7 @@ class _SlotPickerState extends State<SlotPicker> {
       return const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator(strokeWidth: 3)));
     }
     if (_slots!.isEmpty) {
-      return const NoticeBanner('لا توجد مواعيد متاحة لهذا الطبيب حالياً.', icon: Icons.event_busy, tone: Tone.neutral);
+      return NoticeBanner(l10n.booking.noFreeSlots, icon: Icons.event_busy, tone: Tone.neutral);
     }
     final byDay = <String, List<FreeSlot>>{};
     for (final s in _slots!) {

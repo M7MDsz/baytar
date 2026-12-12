@@ -1,11 +1,12 @@
 import '../../core/supabase.dart';
+import '../../l10n/l10n.dart';
 import 'dashboard_figures.dart';
 
 /// The codes `admin_dashboard` raises, in the app's words.
-const dashboardErrors = {
-  'forbidden': 'لوحة المتابعة للمشرفين فقط.',
-  'bad_period': 'اختر فترة تنتهي بعد بدايتها.',
-};
+Map<String, String> get dashboardErrors => {
+      'forbidden': l10n.dashboard.errorForbidden,
+      'bad_period': l10n.dashboard.errorBadPeriod,
+    };
 
 /// US-39: the dashboard figures for one period. The database refuses anyone who is not an administrator.
 class DashboardRepository {

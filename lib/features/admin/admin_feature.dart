@@ -12,7 +12,7 @@ final adminFeature = Feature(
     HomeTab(
       roles: {UserRole.admin},
       order: 10,
-      label: 'التحقق',
+      label: (s) => s.common.tabVerification,
       icon: Icons.verified_user_outlined,
       path: '/admin/vets',
       builder: (_) => const PendingVetsScreen(),

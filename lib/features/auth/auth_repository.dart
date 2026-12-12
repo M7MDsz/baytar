@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/errors.dart';
 import '../../core/supabase.dart';
+import '../../l10n/l10n.dart';
 import 'auth_validators.dart';
 
 class AccountExists implements Exception {}
@@ -13,15 +14,15 @@ class SignUpRefused implements Exception {
   final String reason;
 }
 
-const signUpRefusals = {
-  'email_invalid': 'البريد الإلكتروني غير صالح. تأكد منه وحاول مرة أخرى.',
-  'code_not_sent': 'تعذّر إرسال رمز التحقق الآن، حاول لاحقاً.',
-  'weak_password': 'كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل تجمع بين حروف وأرقام.',
-};
+Map<String, String> get signUpRefusals => {
+      'email_invalid': l10n.auth.emailInvalid,
+      'code_not_sent': l10n.auth.codeNotSent,
+      'weak_password': l10n.auth.weakPassword,
+    };
 
-/// The Arabic text for a failed sign-up, shown in a snack bar on the owner and veterinarian forms.
+/// The text for a failed sign-up, shown in a snack bar on the owner and veterinarian forms.
 String signUpErrorMessage(Object error) => switch (error) {
-      AccountExists() => 'يوجد حساب مسجّل بهذا البريد الإلكتروني',
+      AccountExists() => l10n.auth.accountExists,
       SignUpRefused(:final reason) => signUpRefusals[reason]!,
       _ => friendlyError(error),
     };
@@ -85,14 +86,14 @@ class ResetRefused implements Exception {
   final int? retryAfter;
 }
 
-const resetRefusals = {
-  'bad_email': 'صيغة البريد الإلكتروني غير صحيحة',
-  'wait': 'أُرسل رمز قبل قليل. يمكنك طلب رمز جديد بعد دقيقة.',
-  'invalid_code': 'الرمز غير صحيح أو انتهت صلاحيته.',
-  'too_many_attempts': 'أُدخل رمز خاطئ 5 مرات. اطلب رمزاً جديداً.',
-  'weak_password': 'كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل تجمع بين حروف وأرقام.',
-  'unreachable': 'تعذّر الوصول إلى خادم بيطار. تأكد من اتصال الإنترنت ثم حاول مرة أخرى.',
-};
+Map<String, String> get resetRefusals => {
+      'bad_email': l10n.auth.invalidEmail,
+      'wait': l10n.auth.resetWait,
+      'invalid_code': l10n.auth.resetInvalidCode,
+      'too_many_attempts': l10n.auth.resetTooManyAttempts,
+      'weak_password': l10n.auth.weakPassword,
+      'unreachable': l10n.auth.serverUnreachable,
+    };
 
 /// The function's error body ({error, retry_after}) as a [ResetRefused]; unknown answers count as 'unreachable'.
 ResetRefused resetFailure(Object? details) {

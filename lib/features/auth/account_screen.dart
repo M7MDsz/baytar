@@ -5,6 +5,8 @@ import '../../core/formatting.dart';
 import '../../core/session.dart';
 import '../../core/supabase.dart';
 import '../../core/widgets.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/language_switch.dart';
 import '../notifications/notification_bell.dart';
 import 'auth_repository.dart';
 
@@ -31,16 +33,25 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   Future<void> _signOut() async {
-    final ok = await confirmDialog(context, title: 'تسجيل الخروج', message: 'هل تريد تسجيل الخروج من بيطار؟', confirmLabel: 'خروج');
+    final ok = await confirmDialog(
+      context,
+      title: l10n.auth.signOut,
+      message: l10n.auth.signOutQuestion,
+      confirmLabel: l10n.auth.signOutConfirm,
+    );
     if (ok) await AuthRepository().signOut();
   }
 
   @override
   Widget build(BuildContext context) {
     final p = Session.instance.profile;
-    const roleNames = {UserRole.owner: 'مالك حيوان', UserRole.vet: 'طبيب بيطري', UserRole.admin: 'مشرف'};
+    final roleNames = {
+      UserRole.owner: l10n.auth.roleOwner,
+      UserRole.vet: l10n.auth.roleVet,
+      UserRole.admin: l10n.auth.roleAdmin,
+    };
     return Scaffold(
-      appBar: AppBar(title: const Text('حسابي'), actions: const [NotificationBell()]),
+      appBar: AppBar(title: Text(l10n.common.tabMyAccount), actions: const [NotificationBell()]),
       body: ListView(padding: pagePadding(context), children: [
         if (p != null) ...[
           AppCard(
@@ -58,22 +69,23 @@ class _AccountScreenState extends State<AccountScreen> {
             ]),
           ),
           InfoCard(children: [
-            InfoRow('الاسم', p.fullName),
-            InfoRow('البريد', wrappableEmail(p.email)),
-            InfoRow('الجوال', p.mobile),
-            InfoRow('نوع الحساب', roleNames[p.role]),
+            InfoRow(l10n.auth.name, p.fullName),
+            InfoRow(l10n.auth.emailShort, wrappableEmail(p.email)),
+            InfoRow(l10n.auth.mobile, p.mobile),
+            InfoRow(l10n.auth.accountType, roleNames[p.role]),
           ]),
         ],
         AppCard(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: SwitchListTile(
             secondary: const IconTile(Icons.notifications_active_outlined, size: 40),
-            title: const Text('الإشعارات الفورية'),
-            subtitle: const Text('عند إيقافها تبقى الإشعارات ظاهرة داخل التطبيق'),
+            title: Text(l10n.auth.pushNotifications),
+            subtitle: Text(l10n.auth.pushNotificationsHint),
             value: _push ?? p?.pushEnabled ?? true,
             onChanged: _setPush,
           ),
         ),
+        const LanguagePicker(),
         const SizedBox(height: 24),
         OutlinedButton.icon(
           onPressed: _signOut,
@@ -82,7 +94,7 @@ class _AccountScreenState extends State<AccountScreen> {
             side: BorderSide(color: Theme.of(context).colorScheme.error.withValues(alpha: 0.4), width: 1.2),
           ),
           icon: const Icon(Icons.logout),
-          label: const Text('تسجيل الخروج'),
+          label: Text(l10n.auth.signOut),
         ),
       ]),
     );
