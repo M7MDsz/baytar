@@ -79,7 +79,7 @@
   }
 
   function appUrl(r) {
-    return 'app/?lang=' + lang + (r ? '&demo=' + r + '#/' : '#/sign-in');
+    return '/app/?lang=' + lang + (r ? '&demo=' + r + '#/' : '#/sign-in');
   }
 
   function render() {

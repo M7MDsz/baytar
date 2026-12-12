@@ -1,8 +1,8 @@
 /* Baytar showcase page. Colours and type are the app's own (lib/app/theme.dart). */
-@font-face { font-family: Plex; font-weight: 400; src: url(app/assets/assets/fonts/IBMPlexSansArabic-Regular.ttf); font-display: swap; }
-@font-face { font-family: Plex; font-weight: 500; src: url(app/assets/assets/fonts/IBMPlexSansArabic-Medium.ttf); font-display: swap; }
-@font-face { font-family: Plex; font-weight: 600; src: url(app/assets/assets/fonts/IBMPlexSansArabic-SemiBold.ttf); font-display: swap; }
-@font-face { font-family: Plex; font-weight: 700; src: url(app/assets/assets/fonts/IBMPlexSansArabic-Bold.ttf); font-display: swap; }
+@font-face { font-family: Plex; font-weight: 400; src: url(/app/assets/assets/fonts/IBMPlexSansArabic-Regular.ttf); font-display: swap; }
+@font-face { font-family: Plex; font-weight: 500; src: url(/app/assets/assets/fonts/IBMPlexSansArabic-Medium.ttf); font-display: swap; }
+@font-face { font-family: Plex; font-weight: 600; src: url(/app/assets/assets/fonts/IBMPlexSansArabic-SemiBold.ttf); font-display: swap; }
+@font-face { font-family: Plex; font-weight: 700; src: url(/app/assets/assets/fonts/IBMPlexSansArabic-Bold.ttf); font-display: swap; }
 
 :root {
   --juniper: #0E2A25;

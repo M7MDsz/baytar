@@ -9,7 +9,7 @@ SWE 444 team project, King Saud University.
 - **Languages:** Arabic (the default, right to left) and English (left to right). Switch on the sign-in page or under
   Account > Language; the choice is saved on the device. On the web, `?lang=en` or `?lang=ar` in the address picks it.
   The consultation record PDF, the AI summary and voice transcripts stay in Arabic.
-- **Live demo:** TODO
+- **Live demo:** https://baytar.vercel.app/ (one tap to try it as an owner, a vet or an admin; the Android APK is on the same page)
 
 ## Stack
 
@@ -35,7 +35,8 @@ To just show the app without building it, use the demo in the handover pack (`ST
 
 **Demo accounts.** The hosted project has ready-made accounts: an owner with animals and past consultations, three
 verified veterinarians, one veterinarian waiting for licence review, and an administrator. Their sign-in details are
-in the team's private secrets folder, never in this repository. They use `@example.com` addresses, which cannot receive
+in the team's private secrets folder, never in this repository; the live demo page shows the owner, vet and admin
+accounts it signs in with, so every visitor shares them. They use `@example.com` addresses, which cannot receive
 mail, so their codes (sign-up, password reset) go to the `mail_outbox` table, which the class-demo inbox in the
 handover pack shows. A new account with a real address gets its code by email.
 
