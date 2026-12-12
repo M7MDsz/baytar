@@ -1,8 +1,11 @@
 """Builds the Baytar showcase site: the page in site/ with the Flutter web app under app/.
 
-    python site/build_site.py --out DIR [--base /baytar/] [--apk FILE | --apk-url URL --apk-size-mb N]
+    python site/build_site.py --out DIR [--apk FILE | --apk-url URL --apk-size-mb N]
 
-Settings come from the environment (the Pages workflow passes repository secrets):
+The site is served from the root of its domain (Vercel, with site/vercel.json): the page at /, the app at /app/.
+Serve DIR at the root to preview it, for example: python -m http.server 8094 --directory DIR
+
+Settings come from the environment:
   SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY  the hosted project, as in env.json
   BAYTAR_DEMO_ACCOUNTS                    {"password": "...", "ar": {"owner": "...", "vet": "...", "admin": "..."},
                                            "en": {...}}: the demo accounts the page shows and ?demo= signs in with
@@ -25,12 +28,12 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SITE = REPO / 'site'
-PAGE_FILES = ['index.html', 'site.css', 'site.js']
+PAGE_FILES = ['index.html', 'site.css', 'site.js', 'vercel.json']
 
 # What may sit at the top of the published folder.
-ALLOWED_TOP = set(PAGE_FILES) | {'app', 'baytar.apk', '.nojekyll'}
+ALLOWED_TOP = set(PAGE_FILES) | {'app', 'baytar.apk'}
 FORBIDDEN_NAMES = {'env.json', 'key.properties', 'local.properties', 'google-services.json', 'service-account.json',
-                   'baytar-supabase.json', '.env', '.last_build_id'}
+                   'baytar-supabase.json', '.env', '.last_build_id', 'vercel-token.txt'}
 FORBIDDEN_SUFFIXES = {'.map', '.jks', '.keystore', '.p12', '.pem', '.key', '.dart'}
 SECRET_PATTERNS = [
     ('Supabase secret key', re.compile(rb'sb_secret_[A-Za-z0-9_-]{16,}')),
@@ -39,6 +42,7 @@ SECRET_PATTERNS = [
     ('private key', re.compile(rb'-----BEGIN [A-Z ]*PRIVATE KEY-----')),
     ('Google API key', re.compile(rb'AIza[0-9A-Za-z_-]{35}')),
     ('webhook secret', re.compile(rb'whsec_[A-Za-z0-9+/=]{16,}')),
+    ('Vercel key', re.compile(rb'vck_[A-Za-z0-9]{20,}')),
 ]
 JWT = re.compile(rb'eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}')
 PUBLISHABLE = re.compile(rb'sb_publishable_[A-Za-z0-9_-]+')
@@ -81,14 +85,14 @@ def prepare(out):
     out.mkdir(parents=True)
 
 
-def build_app(out, base, url, key, accounts, flutter):
+def build_app(out, url, key, accounts, flutter):
     defines = {'SUPABASE_URL': url, 'SUPABASE_PUBLISHABLE_KEY': key,
                'BAYTAR_DEMO_ACCOUNTS': json.dumps(accounts, separators=(',', ':'))}
     tmp = Path(tempfile.mkdtemp(prefix='baytar-site-'))
     try:
         defines_file = tmp / 'defines.json'  # outside the output, deleted below
         defines_file.write_text(json.dumps(defines), encoding='utf-8')
-        subprocess.run([flutter, 'build', 'web', '--release', '--base-href', f'{base}app/',
+        subprocess.run([flutter, 'build', 'web', '--release', '--base-href', '/app/',
                         f'--dart-define-from-file={defines_file}', '--output', str(out / 'app')],
                        cwd=REPO, check=True)
     finally:
@@ -107,7 +111,6 @@ def write_page(out, accounts, apk_url, apk_size_mb):
     (out / 'index.html').write_text(page, encoding='utf-8', newline='\n')
     for name in PAGE_FILES[1:]:
         shutil.copyfile(SITE / name, out / name)
-    (out / '.nojekyll').write_text('', encoding='utf-8')  # GitHub Pages: serve files as they are
 
 
 def check(out, key):
@@ -146,15 +149,12 @@ def check(out, key):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--out', required=True, type=Path)
-    ap.add_argument('--base', default='/baytar/', help='the path the site is served under, with slashes')
     ap.add_argument('--env-file', help='a local env.json with SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY')
-    ap.add_argument('--apk', type=Path, help='an APK to publish next to the page as baytar.apk')
+    ap.add_argument('--apk', type=Path, help='an APK to publish next to the page as /baytar.apk')
     ap.add_argument('--apk-url', help='or a link to an APK published elsewhere')
     ap.add_argument('--apk-size-mb', help='the size shown next to --apk-url')
     ap.add_argument('--flutter', default='flutter', help='the flutter command (3.47.8)')
     a = ap.parse_args()
-    if not (a.base.startswith('/') and a.base.endswith('/')):
-        fail('--base must start and end with /')
     out = a.out.resolve()
     if out == REPO or (REPO in out.parents and REPO / 'build' not in out.parents):
         fail('--out must be outside the repository (or under build/)')
@@ -162,11 +162,11 @@ def main():
     flutter = shutil.which(a.flutter) or fail(f'{a.flutter} not found')
     url, key, accounts = settings(a.env_file)
     prepare(out)
-    build_app(out, a.base, url, key, accounts, flutter)
+    build_app(out, url, key, accounts, flutter)
     apk_url, apk_size = a.apk_url, a.apk_size_mb
     if a.apk:
         shutil.copyfile(a.apk, out / 'baytar.apk')
-        apk_url, apk_size = 'baytar.apk', str(round(a.apk.stat().st_size / 1_000_000))
+        apk_url, apk_size = '/baytar.apk', str(round(a.apk.stat().st_size / 1_000_000))
     write_page(out, accounts, apk_url, apk_size)
     count, total = check(out, key)
     print(f'build_site: {count} files, {total / 1_000_000:.1f} MB in {out}; checks passed')
