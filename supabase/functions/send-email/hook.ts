@@ -1,7 +1,8 @@
 // Supabase Auth "Send Email" hook (US-29 / US-31 sign-up codes, and any other Auth email with a code).
 // With the hook on, Supabase Auth sends no email itself: it POSTs {user, email_data} here, signed the Standard
-// Webhooks way with the hook secret, and this function writes the Arabic email (_shared/email_templates.ts) and sends
-// it through the team's email relay (_shared/mail_relay.ts). Demo accounts (@example.com) go to public.mail_outbox.
+// Webhooks way with the hook secret, and this function writes the email, Arabic then English
+// (_shared/email_templates.ts), and sends it through the team's email relay (_shared/mail_relay.ts). Demo accounts
+// (@example.com) go to public.mail_outbox.
 // Auth waits about 5 seconds for an answer, so the relay gets WAIT_MS: when it has answered by then, a refusal is
 // reported (the app shows "the code could not be sent"); when it is still trying, the answer is "sent" and the tries
 // go on in the background with the same message id, so a slow or lost relay reply never sends the code twice.
