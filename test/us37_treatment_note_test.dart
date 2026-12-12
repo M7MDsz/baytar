@@ -73,7 +73,8 @@ void main() {
       expect(find.textContaining('صدرت '), findsOneWidget);
       expect(find.text('نهائية، لا تُعدّل'), findsOneWidget);
       expect(find.text('قطرة للأذن وراحة'), findsOneWidget);
-      expect(find.text('50 mg · مرتين يومياً · لمدة 7 أيام'), findsOneWidget);
+      // Each value is isolated (U+2068 … U+2069) so it keeps its own direction.
+      expect(find.text('\u206850 mg\u2069 · \u2068مرتين يومياً\u2069 · لمدة \u20687 أيام\u2069'), findsOneWidget);
       expect(find.text('إصدار تصحيح'), findsNothing, reason: 'the owner has no correction action');
       expect(find.byType(TextField), findsNothing, reason: 'nothing on an issued note can be edited');
     });

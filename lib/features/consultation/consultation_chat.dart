@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import '../../core/formatting.dart';
+import '../../core/text_direction.dart';
 import '../../l10n/l10n.dart';
 import 'consultation_mode.dart';
 
@@ -153,7 +154,11 @@ class _Bubble extends StatelessWidget {
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (!mine) Text(otherLabel, style: text.labelSmall!.copyWith(color: Palette.accentDeep)),
-            Text(message.body, style: text.bodyMedium!.copyWith(color: mine ? Colors.white : Palette.ink)),
+            Text(
+              message.body,
+              textDirection: textDirectionOf(message.body),
+              style: text.bodyMedium!.copyWith(color: mine ? Colors.white : Palette.ink),
+            ),
             const SizedBox(height: 2),
             Text(
               formatTime(message.createdAt),

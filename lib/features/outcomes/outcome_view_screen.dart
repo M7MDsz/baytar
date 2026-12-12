@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/consultation_sections.dart';
 import '../../core/formatting.dart';
 import '../../core/supabase.dart';
+import '../../core/text_direction.dart';
 import '../../core/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'outcome.dart';
@@ -59,18 +60,18 @@ class OutcomeViewScreen extends StatelessWidget {
               SectionCard(
                 title: l10n.outcomes.findingsSection,
                 icon: Icons.medical_information_outlined,
-                child: SelectableText(o.findings, style: text.bodyLarge),
+                child: SelectableText(o.findings, textDirection: textDirectionOf(o.findings), style: text.bodyLarge),
               ),
               SectionCard(
                 title: l10n.outcomes.guidanceSection,
                 icon: Icons.checklist_rounded,
-                child: SelectableText(o.guidance, style: text.bodyLarge),
+                child: SelectableText(o.guidance, textDirection: textDirectionOf(o.guidance), style: text.bodyLarge),
               ),
               if ((o.ownerNotes ?? '').isNotEmpty)
                 SectionCard(
                   title: l10n.outcomes.notesForYou,
                   icon: Icons.sticky_note_2_outlined,
-                  child: SelectableText(o.ownerNotes!, style: text.bodyLarge),
+                  child: SelectableText(o.ownerNotes!, textDirection: textDirectionOf(o.ownerNotes), style: text.bodyLarge),
                 ),
               for (final r in referrals) ReferralCard(referral: r),
               ...consultationSectionWidgets(context, appointmentId),
