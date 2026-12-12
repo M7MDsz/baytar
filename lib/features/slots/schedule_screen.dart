@@ -33,16 +33,18 @@ class _Slot {
 }
 
 /// Everything the agenda shows: the vet's slots (my_schedule), the booked appointments with their
-/// animal and owner (vet_upcoming_appointments), and the next appointment's case number.
+/// animal and owner (vet_upcoming_appointments, plus vet_past_appointments so a finished booking still opens its
+/// case), and the next appointment's case number.
 class _Agenda {
-  const _Agenda(this.slots, this.appointments, this.nextCaseNumber);
+  const _Agenda(this.slots, this.appointments, this.past, this.nextCaseNumber);
 
   final List<_Slot> slots;
   final List<VetAppointment> appointments;
+  final List<VetAppointment> past;
   final String? nextCaseNumber;
 
   VetAppointment? appointmentAt(DateTime startsAt) =>
-      appointments.where((a) => a.startsAt.isAtSameMomentAs(startsAt)).firstOrNull;
+      [...appointments, ...past].where((a) => a.startsAt.isAtSameMomentAs(startsAt)).firstOrNull;
 }
 
 DateTime _dayOf(DateTime t) => DateTime(t.year, t.month, t.day);
@@ -88,12 +90,13 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     final rows = await db.rpc('my_schedule') as List;
     final slots = rows.map((r) => _Slot(r as Map<String, dynamic>)).toList();
     final appointments = await loadVetAppointments();
+    final past = await loadVetPastAppointments();
     String? caseNumber;
     if (appointments.isNotEmpty) {
       final c = await db.from('cases').select('case_number').eq('id', appointments.first.caseId).maybeSingle();
       caseNumber = c?['case_number'] as String?;
     }
-    return _Agenda(slots, appointments, caseNumber);
+    return _Agenda(slots, appointments, past, caseNumber);
   }
 
   void _refresh() => setState(() => _key = UniqueKey());
@@ -409,7 +412,9 @@ class _AgendaRow extends StatelessWidget {
                       ]),
                     ),
                     if (a != null) ...[
-                      StatusPill(l10n.slots.booked, tone: Tone.accent, dot: true),
+                      a.isUpcoming
+                          ? StatusPill(l10n.slots.booked, tone: Tone.accent, dot: true)
+                          : StatusPill(a.pastStatusLabel, tone: pastTone(a)),
                       const Icon(Icons.chevron_right_rounded, color: Palette.muted),
                     ],
                   ]),

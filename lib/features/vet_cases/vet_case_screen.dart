@@ -88,7 +88,11 @@ class _VetCaseScreenState extends State<VetCaseScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(l10n.vetCases.title)),
+        appBar: AppBar(
+          title: Text(l10n.vetCases.title),
+          // Opened as the first page (after approving an outcome, or from a link) there is nothing to pop.
+          leading: context.canPop() ? null : BackButton(onPressed: () => context.go('/vet/appointments')),
+        ),
         body: AsyncView<_VetCase?>(
           key: _key,
           load: _load,
