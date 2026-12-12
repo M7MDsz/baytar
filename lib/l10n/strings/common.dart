@@ -31,6 +31,7 @@ class CommonStrings extends _Strings {
   // Shared buttons.
   String get undo => _t('تراجع', 'Go back');
   String get retry => _t('إعادة المحاولة', 'Try again');
+  String get close => _t('إغلاق', 'Close');
   String get backToHome => _t('العودة للرئيسية', 'Back to home');
 
   // System pages and notices.

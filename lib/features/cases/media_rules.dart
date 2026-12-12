@@ -20,6 +20,17 @@ String? mediaRejection({required String extension, required int sizeBytes, int? 
   return null;
 }
 
+/// The size on an attachment chip: whole kilobytes under 1 MB (an 8.5 KB photo is «9 ك.ب», not «0.0 م.ب»),
+/// otherwise megabytes with one decimal.
+String mediaSizeLabel(int bytes) {
+  const mb = 1024 * 1024;
+  if (bytes < mb) {
+    final kb = (bytes / 1024).round().clamp(1, 1023);
+    return l10n.cases.kilobytes('$kb');
+  }
+  return l10n.cases.megabytes((bytes / mb).toStringAsFixed(1));
+}
+
 String mediaKind(String extension) => videoExtensions.contains(extension.toLowerCase()) ? 'video' : 'photo';
 
 String mediaContentType(String extension) => switch (extension.toLowerCase()) {
