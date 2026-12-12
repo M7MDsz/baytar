@@ -104,6 +104,29 @@ void main() {
       expect(find.text('  نعم تأكل  '), findsNothing, reason: 'the field clears once the message is sent');
     });
 
+    testWidgets('the oldest message is at the top and the newest next to the field, whatever order they arrive in',
+        (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: ConsultationChat(
+            // Newest first, the way a Supabase stream sends them by default.
+            messages: [
+              msg('3', 'vet', 'هل تأكل جيداً؟', 3),
+              msg('2', 'owner', 'لونا ما زالت تعطس', 2),
+              msg('1', 'owner', 'text', 1, mode: true),
+            ],
+            myId: 'owner',
+            otherLabel: 'الطبيب',
+            onSend: (_) async => true,
+          ),
+        ),
+      ));
+      final modeLine = tester.getTopLeft(find.text('تحوّل المالك إلى: رسائل نصية')).dy;
+      final first = tester.getTopLeft(find.text('لونا ما زالت تعطس')).dy;
+      final newest = tester.getTopLeft(find.text('هل تأكل جيداً؟')).dy;
+      expect(modeLine < first && first < newest, isTrue, reason: 'top to bottom: mode change, owner, then the vet');
+    });
+
     testWidgets('a message that failed to send stays in the field', (tester) async {
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
