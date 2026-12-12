@@ -21,7 +21,7 @@ void main() {
         child: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              onPressed: () => showMediaDialog(context, isVideo: false, child: const SizedBox(width: 300, height: 200)),
+              onPressed: () => showMediaDialog(context, isVideo: false, child: const SizedBox(key: Key('photo'), width: 100, height: 80)),
               child: const Text('open'),
             ),
           ),
@@ -32,6 +32,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.bySemanticsLabel('صورة'), findsOneWidget);
+    // A small photo still fills the dialog's width (280 at least), with no empty band beside it.
+    expect(tester.getSize(find.byKey(const Key('photo'))).width, greaterThanOrEqualTo(280));
     expect(find.byTooltip('إغلاق'), findsOneWidget);
     // Screen readers read the tooltip as the button's name.
     expect(tester.getSemantics(find.byType(IconButton)), isSemantics(tooltip: 'إغلاق', isButton: true));
