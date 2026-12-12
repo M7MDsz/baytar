@@ -4,6 +4,7 @@ import '../../app/consultation_sections.dart';
 import '../../app/theme.dart';
 import '../../core/errors.dart';
 import '../../core/formatting.dart';
+import '../../core/text_direction.dart';
 import '../../core/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../outcomes/outcome.dart';
@@ -94,18 +95,18 @@ class _ConsultationRecordScreenState extends State<ConsultationRecordScreen> {
         SectionCard(
           title: l10n.history.diagnosisAndNotes,
           icon: Icons.medical_information_outlined,
-          child: SelectableText(r.findings ?? '', style: text.bodyLarge),
+          child: SelectableText(r.findings ?? '', textDirection: textDirectionOf(r.findings), style: text.bodyLarge),
         ),
         SectionCard(
           title: l10n.history.vetGuidance,
           icon: Icons.checklist_rounded,
-          child: SelectableText(r.guidance ?? '', style: text.bodyLarge),
+          child: SelectableText(r.guidance ?? '', textDirection: textDirectionOf(r.guidance), style: text.bodyLarge),
         ),
         if ((r.ownerNotes ?? '').trim().isNotEmpty)
           SectionCard(
             title: l10n.history.notesForYou,
             icon: Icons.sticky_note_2_outlined,
-            child: SelectableText(r.ownerNotes!, style: text.bodyLarge),
+            child: SelectableText(r.ownerNotes!, textDirection: textDirectionOf(r.ownerNotes), style: text.bodyLarge),
           ),
         if (r.approvedAt != null)
           Padding(

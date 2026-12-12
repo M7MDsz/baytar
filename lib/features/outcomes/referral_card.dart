@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import '../../core/formatting.dart';
+import '../../core/text_direction.dart';
 import '../../core/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'outcome.dart';
@@ -31,11 +32,11 @@ class ReferralCard extends StatelessWidget {
         const SizedBox(height: 12),
         Text(l10n.outcomes.referralReason, style: text.labelLarge!.copyWith(color: Palette.accentDeep)),
         const SizedBox(height: 2),
-        Text(referral.reason, style: text.bodyMedium),
+        Text(referral.reason, textDirection: textDirectionOf(referral.reason), style: text.bodyMedium),
         const SizedBox(height: 10),
         Text(l10n.outcomes.referralInstructions, style: text.labelLarge!.copyWith(color: Palette.accentDeep)),
         const SizedBox(height: 2),
-        Text(referral.instructions, style: text.bodyMedium),
+        Text(referral.instructions, textDirection: textDirectionOf(referral.instructions), style: text.bodyMedium),
       ]),
     );
   }

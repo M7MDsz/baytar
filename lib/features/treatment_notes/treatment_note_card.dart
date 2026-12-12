@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import '../../core/formatting.dart';
+import '../../core/text_direction.dart';
 import '../../core/widgets.dart';
 import '../../l10n/l10n.dart';
 import 'treatment_note.dart';
@@ -48,7 +49,7 @@ class TreatmentNoteCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(l10n.treatmentNotes.careInstructions, style: text.bodyMedium!.copyWith(color: Palette.muted)),
           const SizedBox(height: 4),
-          SelectableText(instructions, style: text.bodyLarge),
+          SelectableText(instructions, textDirection: textDirectionOf(instructions), style: text.bodyLarge),
         ],
         if (note.medicines.isNotEmpty) ...[
           const SizedBox(height: 12),
@@ -98,10 +99,11 @@ class _MedicineRow extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: Palette.canvas, borderRadius: BorderRadius.circular(Radii.tile)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(medicine.name, style: text.titleSmall),
+        Text(medicine.name, textDirection: textDirectionOf(medicine.name), style: text.titleSmall),
         const SizedBox(height: 4),
         Text(
-          l10n.treatmentNotes.medicineLine(medicine.dose, medicine.frequency, medicine.duration),
+          // Each value in its own direction, so «4 drops» and «7 days» stay whole around «لمدة».
+          l10n.treatmentNotes.medicineLine(isolate(medicine.dose), isolate(medicine.frequency), isolate(medicine.duration)),
           style: text.bodyMedium,
         ),
       ]),
