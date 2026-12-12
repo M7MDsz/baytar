@@ -90,6 +90,15 @@ class ConsultationStrings extends _Strings {
   String get vetCameraOff => _t('الطبيب متصل، والكاميرا لديه مطفأة', 'The vet is connected, with their camera off');
   String get ownerCameraOff => _t('المالك متصل، والكاميرا لديه مطفأة', 'The owner is connected, with their camera off');
 
+  // The owner, when the vet leaves or ends the consultation.
+  String get vetLeft => _t('غادر الطبيب الاتصال. يمكنك الانتظار هنا حتى يعود.', 'The vet left the call. You can wait here until they come back.');
+  String get vetEndedTitle => _t('أنهى الطبيب الاستشارة', 'The vet ended the consultation');
+  String get vetEndedBody => _t(
+        'ستجد نتيجة الاستشارة وتعليمات العلاج في صفحة النتيجة بعد أن يعتمدها الطبيب.',
+        "You'll find the outcome and care instructions on the outcome page once the vet approves them.",
+      );
+  String get viewOutcome => _t('عرض نتيجة الاستشارة', 'View consultation outcome');
+
   // The text chat.
   String get stillConnected => _t('الاستشارة ما زالت متصلة', 'The consultation is still connected');
 
