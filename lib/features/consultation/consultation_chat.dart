@@ -51,7 +51,12 @@ class _ConsultationChatState extends State<ConsultationChat> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final messages = widget.messages.reversed.toList();
+    // Newest first, for the reversed list that keeps the newest message next to the field. Sorted here, so the order
+    // never depends on how the rows arrived (a Supabase stream's order() is newest first unless told otherwise).
+    final messages = [...widget.messages]..sort((a, b) {
+        final byTime = b.createdAt.compareTo(a.createdAt);
+        return byTime != 0 ? byTime : b.id.compareTo(a.id);
+      });
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: Palette.canvas,

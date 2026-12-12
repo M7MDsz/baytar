@@ -107,7 +107,7 @@ class _ConsultationRoomScreenState extends State<ConsultationRoomScreen> {
         .from('consultation_messages')
         .stream(primaryKey: ['id'])
         .eq('appointment_id', widget.appointmentId)
-        .order('created_at')
+        .order('created_at', ascending: true)
         .listen((rows) {
       if (!mounted) return;
       final messages = rows.map(ConsultationMessage.fromMap).toList();
